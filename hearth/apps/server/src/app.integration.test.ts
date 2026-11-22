@@ -1432,21 +1432,38 @@ describe('Hearth v2 API', () => {
     expect(gallery.json().photos).toHaveLength(4);
   });
 
-  it('serves only immutable same-origin photo derivatives with safe response headers', async () => {
-    const provider = new DerivativePhotoSourceProvider();
-    const app = buildServer({ logger: false, photoRepository: new PhotoService(provider) });
-    servers.push(app);
-    const response = await app.inject({
-      method: 'GET',
-      url: '/api/v1/households/household_hearth_demo/photo-assets/photo_family_breakfast/display',
-    });
+  it.each(['', '?_hearthPhotoRetry=1234567890'])(
+    'serves same-origin photo derivatives with safe response headers: %s',
+    async (query) => {
+      const provider = new DerivativePhotoSourceProvider();
+      const app = buildServer({ logger: false, photoRepository: new PhotoService(provider) });
+      servers.push(app);
+      const response = await app.inject({
+        method: 'GET',
+        url: `/api/v1/households/household_hearth_demo/photo-assets/photo_family_breakfast/display${query}`,
+      });
 
-    expect(response.statusCode).toBe(200);
-    expect(response.headers['content-type']).toBe('image/webp');
-    expect(response.headers['cache-control']).toBe('private, no-store');
-    expect(response.headers['x-content-type-options']).toBe('nosniff');
-    expect(response.rawPayload).toEqual(Buffer.from([82, 73, 70, 70]));
-  });
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-type']).toBe('image/webp');
+      expect(response.headers['cache-control']).toBe('private, no-store');
+      expect(response.headers['x-content-type-options']).toBe('nosniff');
+      expect(response.rawPayload).toEqual(Buffer.from([82, 73, 70, 70]));
+      const privateApp = buildServer({
+        logger: false,
+        demoMode: false,
+        photoRepository: new PhotoService(new DerivativePhotoSourceProvider()),
+      });
+      servers.push(privateApp);
+      expect([401, 403]).toContain(
+        (
+          await privateApp.inject({
+            method: 'GET',
+            url: `/api/v1/households/household_hearth_demo/photo-assets/photo_family_breakfast/display${query}`,
+          })
+        ).statusCode,
+      );
+    },
+  );
 
   it('completes, replays and reverses through the HTTP contract', async () => {
     const app = server();

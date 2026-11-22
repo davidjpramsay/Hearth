@@ -612,6 +612,12 @@ Record durable choices here. New decisions should include date, status, context,
 ## D-106 — Varied photo playback and compact paged removal selection
 
 - Date: 2026-10-13
+- Reliability refinement, 2026-11-22: reset reusable image failures by source identity, including
+  source changes during Ambient rotation. Permit one delayed, visible-page Ambient retry of the
+  same authenticated derivative, with an ephemeral browser-cache query timestamp. Preserve the
+  normal cadence, pause/reduced motion, shuffle, curation, native ratios and immediate remote exit.
+  Retry exhaustion is an honest fallback, never an unbounded request loop or a library mutation.
+  Initial load-failure diagnosis and physical acceptance remain separate from this client repair.
 - Status: requested implementation, commit/push and manual-update release verification
 - Context: The same starting photo/ordered rotation feels repetitive, and full-height selection
   cards are impractical for a large phone library.

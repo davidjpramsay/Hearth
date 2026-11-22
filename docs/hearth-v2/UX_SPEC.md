@@ -648,6 +648,11 @@ Imported-original protection, cancellation and partial-failure behavior remain u
   focus is visible on that compact control, never as an outline around the whole photograph or
   viewport. The full-image pointer dismiss area is not a second keyboard/screen-reader stop.
 - Immediate remote exit.
+- An image failure belongs to its URL, not the reusable viewer: a changed source must get a
+  fresh load attempt. Ambient retries a failed current image once after two visible seconds,
+  then retains the honest fallback if that attempt also fails. Retry does not consume a photo
+  turn or reset rotation; normal 45-second playback can move past a failed photo. Pause and
+  reduced motion remain static, with manual selection/exit available. No hidden-page retry loop.
 - Photo storage/import errors should never reveal filesystem paths or technical details to the household.
 - Phone-first Photos administration begins with **Add photos**, opens the native
   multi-select photo picker and reports added, duplicate and failed counts without sending client

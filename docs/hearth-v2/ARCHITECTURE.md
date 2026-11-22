@@ -316,6 +316,17 @@ curation stays in the provider's stable favourites-first order. No photo URLs/se
 to persistent storage and no server contract changes. Hidden/deleted assets leave the current
 gallery; the empty gallery never restores an old Today preview.
 
+`PhotoAssetImage` keys its inner image/error state by the source URL, so a failed source cannot
+poison the next photo, display/thumbnail variant or later visit. Ambient alone opts into one
+two-second delayed retry per mounted source. The retry uses the same-origin derivative path with
+an ephemeral `_hearthPhotoRetry` query timestamp to bypass a failed browser image resource; normal
+authentication, module checks and `private, no-store` headers still apply. No new API/schema, storage,
+credential, photo metadata or provider behavior. Hide cancels the timer; return starts a fresh delay.
+Source change/unmount cancels it. Repeated failure ends in the accessible fallback, with existing
+45-second playback, pause/reduced-motion policy and remote exit unchanged. Ordinary collage and
+management thumbnails do not gain background retry work. This repairs sticky client state; it
+does not establish the original network/decode failure's cause.
+
 Selection-mode paging bounds mounted tiles to 48, with an ID set spanning pages. Confirmation
 still captures the exact eligible managed assets before any command; paging cannot broaden it.
 

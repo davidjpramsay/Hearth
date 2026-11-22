@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { captureEvidence } from './visualEvidence';
 import { stabilizePhotoPlayback } from './photoPlaybackFixture';
@@ -604,6 +604,150 @@ test('a corrupt display derivative fails without revealing its URL', async ({ pa
   await expect(fallback).toBeVisible();
   await expect(page.locator('body')).not.toContainText('bush-camping.webp');
 });
+
+// Local demo bytes only: exercise decode failures without external requests or private photos.
+async function recoveryAlbum(page: Page, count: number, recoverOnRetry: boolean) {
+  const response = await page.request.get('/api/v1/households/household_hearth_demo/photos');
+  const gallery = (await response.json()) as PhotoGallery;
+  const originals = gallery.photos.slice(0, count);
+  const bytes = await Promise.all(
+    originals.map(async (photo) => {
+      const image = await page.request.get(photo.displayUrl);
+      expect(image.ok()).toBe(true);
+      return image.body();
+    }),
+  );
+  const requests: { index: number; retry: boolean }[] = [];
+  gallery.photos = originals.map((photo, index) => ({
+    ...photo,
+    id: `photo_recovery_${index}`,
+    alt: index === 0 ? 'First recovery test photo.' : 'Next recovery test photo.',
+    displayUrl: `/demo/photos/recovery-${index}.webp`,
+  }));
+  gallery.featuredPhotoId = gallery.photos[0]!.id;
+  gallery.collection.photoCount = count;
+  await page.route('**/api/v1/households/household_hearth_demo/photos', (route) =>
+    route.fulfill({ json: gallery }),
+  );
+  for (let index = 0; index < count; index++) {
+    await page.route(`**/demo/photos/recovery-${index}.webp*`, (route) => {
+      const retry = new URL(route.request().url()).searchParams.has('_hearthPhotoRetry');
+      requests.push({ index, retry });
+      return route.fulfill({
+        contentType: 'image/webp',
+        body:
+          index === 0 && !(retry && recoverOnRetry)
+            ? Buffer.from('Corrupt test image')
+            : bytes[index]!,
+      });
+    });
+  }
+  return { gallery, requests };
+}
+
+for (const viewport of [
+  { width: 1920, height: 1080 },
+  { width: 390, height: 844 },
+]) {
+  test(`Ambient recovers a transient failed image once without user input at ${viewport.width}px`, async ({
+    page,
+  }, testInfo) => {
+    const problems: string[] = [];
+    page.on('console', (message) => {
+      if (['error', 'warning'].includes(message.type())) problems.push(message.text());
+    });
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.clock.install();
+    const fixture = await recoveryAlbum(page, 1, true);
+    await page.setViewportSize(viewport);
+    await page.goto('/photos');
+    await expect(page).toHaveTitle('Hearth');
+    await expect(page.getByRole('heading', { name: 'Photos', exact: true })).toBeVisible();
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
+    await page.getByRole('button', { name: 'Start ambient' }).click();
+    const ambient = page.getByRole('dialog', { name: /Ambient family photo/ });
+    await expect(ambient.getByText('Photo unavailable')).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('ambient-before-retry.png') });
+    await page.clock.runFor(2_000);
+    const image = ambient.locator('img.photo-ambient__image');
+    await expect(image).toHaveAttribute('src', /_hearthPhotoRetry=/);
+    await expect
+      .poll(() =>
+        image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0),
+      )
+      .toBe(true);
+    await expect(ambient.getByText('Photo unavailable')).toHaveCount(0);
+    await page.clock.fastForward(90_000); // A single-photo album must not become a polling loop.
+    expect(fixture.requests.filter((request) => request.retry)).toHaveLength(1);
+    await expect(page.getByRole('button', { name: 'Exit ambient photos' })).toBeFocused();
+    expect(await page.locator('vite-error-overlay, nextjs-portal').count()).toBe(0);
+    await page.clock.resume();
+    expect((await new AxeBuilder({ page }).include('.photo-ambient').analyze()).violations).toEqual(
+      [],
+    );
+    await page.screenshot({ path: testInfo.outputPath('ambient-recovered.png') });
+    expect(problems).toEqual([]);
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(50);
+    await expect(ambient).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Start ambient' })).toBeFocused();
+  });
+}
+
+test('Ambient advances from a permanently failed photo to a valid photo on the normal interval', async ({
+  page,
+}, testInfo) => {
+  await page.clock.install();
+  const fixture = await recoveryAlbum(page, 2, false);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/photos');
+  await page.locator('[data-photo-id="photo_recovery_0"]').click();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
+  await page.getByRole('button', { name: 'Start ambient' }).click();
+  const ambient = page.getByRole('dialog', { name: /Ambient family photo/ });
+  await expect(ambient.getByText('Photo unavailable')).toBeVisible();
+  await page.clock.runFor(2_000);
+  await expect(ambient.getByText('Photo unavailable')).toBeVisible();
+  expect(fixture.requests.filter((request) => request.retry)).toHaveLength(1);
+  await page.clock.fastForward(43_000);
+  const image = ambient.locator('img');
+  await expect(image).toHaveAttribute('src', '/demo/photos/recovery-1.webp');
+  await expect
+    .poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0))
+    .toBe(true);
+  await expect(ambient.getByText('Photo unavailable')).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('ambient-next-photo.png') });
+  await page.keyboard.press('ArrowLeft');
+  await page.clock.runFor(50);
+  await expect(ambient).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Start ambient' })).toBeFocused();
+});
+
+for (const mode of ['paused', 'reduced motion'] as const) {
+  test(`Ambient retry stays bounded and preserves ${mode}`, async ({ page }) => {
+    await page.clock.install();
+    const fixture = await recoveryAlbum(page, 2, false);
+    if (mode === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/photos');
+    if (mode === 'paused')
+      await page.getByRole('button', { name: 'Pause automatic photo rotation' }).click();
+    await page.locator('[data-photo-id="photo_recovery_0"]').click();
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1_000));
+    await page.getByRole('button', { name: 'Start ambient' }).click();
+    const ambient = page.getByRole('dialog', { name: /Ambient family photo/ });
+    await expect(ambient.getByText('Photo unavailable')).toBeVisible();
+    await page.clock.runFor(2_000);
+    await expect(ambient.getByText('Photo unavailable')).toBeVisible();
+    await page.clock.fastForward(90_000);
+    expect(fixture.requests.filter((request) => request.retry)).toHaveLength(1);
+    await expect(page.locator('.photos-hero')).toHaveAttribute('data-photo-id', 'photo_recovery_0');
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(50);
+    await page.locator('[data-photo-id="photo_recovery_1"]').click();
+    await page.getByRole('button', { name: 'Start ambient' }).click();
+    await expect(ambient.locator('img')).toHaveAttribute('src', '/demo/photos/recovery-1.webp');
+  });
+}
 
 test('@visual phone administration uploads and curates the private photo collection', async ({
   page,

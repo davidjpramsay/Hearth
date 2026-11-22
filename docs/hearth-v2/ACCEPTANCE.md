@@ -1,5 +1,65 @@
 # Hearth v2 acceptance and definition of done
 
+## Photo error recovery — D-106 refinement, local proof 2026-11-22
+
+- Reproduced the sticky fallback in release `6308040`: the changed-source unit regression failed
+  because a previously failed `PhotoAssetImage` still rendered its fallback for the next URL.
+  A URL-keyed inner component now isolates load/error/retry state, including late old-image events
+  and revisiting an earlier URL. No parent/viewer remount or library mutation is required.
+- Ambient alone opts into one retry after two visible seconds, using the same-origin derivative
+  path with an ephemeral `_hearthPhotoRetry` timestamp to avoid a failed browser image resource.
+  Hide cancels the timer; return starts a fresh delay. Source change/unmount cancels pending work.
+  Retry exhaustion shows the existing accessible fallback. Normal 45-second shuffle can advance
+  to a valid photo; Pause/reduced motion remain static and remote exit/focus restoration remain.
+  Ordinary collage/management thumbnails do not gain automatic retries. No persisted failed IDs,
+  URL state, curation edits, new provider, API/schema, dependency, Android or HA change.
+- Passed exact commands from `hearth/`:
+
+  ```sh
+  pnpm install --frozen-lockfile
+  pnpm build:packages
+  pnpm --filter @hearth/web exec vitest run src/components/PhotoAssetImage.test.tsx
+  pnpm --filter @hearth/web typecheck
+  pnpm exec eslint apps/web/src/components/PhotoAssetImage.tsx apps/web/src/components/PhotoAssetImage.test.tsx apps/web/src/screens/PhotosScreen.tsx --max-warnings 0
+  pnpm build
+  PYTHONDONTWRITEBYTECODE=1 pnpm verify:code
+  pnpm verify:ci
+  pnpm test:e2e:built tests/e2e/photos.spec.ts tests/e2e/photo-admin-management.spec.ts tests/e2e/today-photo-rotation.spec.ts --max-failures=0 --reporter=line --output=/tmp/hearth-photo-recovery-browser
+  pnpm exec playwright test --config /tmp/hearth-photo-recovery-webkit.config.ts tests/e2e/photos.spec.ts --grep 'Ambient (recovers|advances|retry)' --max-failures=0 --reporter=line --output=/tmp/hearth-photo-recovery-webkit
+  ```
+
+  The temporary WebKit config imports `playwright.ci.config.ts`, preserves the repository working
+  directory/test directory and overrides only the browser engine. It installs no browser dependency.
+  `verify:code` passes formatting, lint, full typecheck, **807 unit tests** (118 shared, 71 core,
+  130 server, 488 web), **324 API/integration tests**, **33 migration tests**, private/public-content
+  checks, deployment scaffolds, production web/server builds and isolated fresh-private-boot proof.
+  Full lint exits zero with two `jsx-ast-utils` diagnostic messages; changed-source targeted lint
+  is clean. Eight image tests cover source change/revisit, stale events, retry delay/cap, same path/
+  preserved query, cancellation, hidden-page deferral, accessible fallback and no thumbnail polling.
+  API regressions verify retry-query reads keep the original bytes/headers, reject unauthenticated
+  private access and cannot bypass a disabled Photos module. CI policy and complete non-overlapping
+  **1,501 browser-test** shard inventory pass; this is inventory verification, not a full browser run.
+- Chromium passes **44/44** Photos/management/Today checks. WebKit passes the five new recovery
+  cases **5/5**. Real browser image decoding uses intentionally corrupt bytes and only fictional
+  local demo images. A single-photo Ambient album recovers without user input, retries exactly
+  once despite clock rerenders, and retains focus. A permanently broken photo advances to a valid
+  next source at the normal interval. Pause and reduced-motion fixtures do not advance or loop.
+  Existing checks retain collage ratios/layouts, shuffled complete cycles, hidden/offline behavior,
+  4K/1080p TV, phone/iPad, light/dark curation, upload queue, module/auth boundaries and D-pad/Back.
+  New TV/phone recovery checks verify Hearth title, meaningful Photos/Ambient content, no framework
+  overlay, zero app console/page errors or warnings, loaded image dimensions and accessibility.
+  Browser plugin not available; repository Playwright used `http://127.0.0.1:4320` with demo data.
+- Before/after TV and phone recovery screenshots were inspected outside Git under
+  `/tmp/hearth-photo-recovery-focused/`, `/tmp/hearth-photo-recovery-browser/` and
+  `/tmp/hearth-photo-recovery-webkit/`. Logs are `/tmp/hearth-photo-recovery-{verify-code,verify-ci,browser,webkit}.log`.
+  `git diff --check` passes. No private photos, titles, raw identifiers or credentials were copied.
+- Initial live load-failure cause remains **unestablished**. The home-network chat separately
+  reported that leaving/re-entering Ambient restored an image on the existing release; that is
+  workaround evidence, not this candidate's physical proof. Hosted release/Android checks,
+  unrelated full browser suite, push/merge/deployment and actual-device verification of this build
+  are **not run**. Household data/curation, screen pairings, HA/Morning/Key Mapper and networking
+  were not changed. This checkpoint prepares and commits a local reviewed fix only.
+
 ## NBA daily-feed recovery — D-113 refinement, local proof 2026-11-21
 
 - Reproduced the oversized monthly feed: November ESPN scoreboard HTTP 200, **4,339,385 decoded

@@ -339,6 +339,7 @@ export function PhotosScreen({
             className="photo-ambient__image"
             fetchPriority="high"
             loading="eager"
+            retryOnError
             src={selected.displayUrl}
           />
           <button

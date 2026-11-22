@@ -122,6 +122,7 @@ describe('household modules: retention, scoped control and consistent availabili
     ['photos', '/photos'],
     ['photos', '/photo-source'],
     ['photos', '/photo-assets/asset_demo/thumbnail'],
+    ['photos', '/photo-assets/asset_demo/display?_hearthPhotoRetry=1234567890'],
     ['games', '/games/word-groups'],
   ] as Array<[ModuleId, string]>)(
     'blocks direct %s reads before feature I/O: %s',
