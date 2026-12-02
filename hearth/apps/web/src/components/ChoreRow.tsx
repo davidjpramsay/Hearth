@@ -76,7 +76,13 @@ export function ChoreRow({
           <span className="chore-check">
             <Icon name="check" />
           </span>
-          <span>
+          <span
+            className={
+              action === 'complete' && !pending && !occurrence.locked && !unavailable
+                ? 'chore-row__complete-label'
+                : undefined
+            }
+          >
             {pending
               ? 'Saving…'
               : occurrence.locked

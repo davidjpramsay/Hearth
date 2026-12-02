@@ -4,7 +4,7 @@ import {
   PhotoUploadResultSchema,
   type PhotoUploadResult,
 } from '@hearth/shared';
-import { HearthApiError } from './core';
+import { checkHouseholdWrite, HearthApiError } from './core';
 
 export interface PhotoUploadProgress {
   fraction: number;
@@ -19,6 +19,7 @@ export function sendPhotoUpload(
   onProgress?: (progress: PhotoUploadProgress) => void,
 ): Promise<PhotoUploadResult> {
   return new Promise((resolve, reject) => {
+    checkHouseholdWrite(url, 'POST');
     const xhr = new XMLHttpRequest();
     xhr.open('POST', url);
     xhr.timeout = PHOTO_UPLOAD_TIMEOUT_MS;

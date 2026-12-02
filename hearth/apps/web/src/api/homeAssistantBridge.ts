@@ -13,7 +13,7 @@ import {
 } from '@hearth/shared';
 import { z } from 'zod';
 
-import { API_BASE, demoAdminHeaders, householdApiBase } from './core';
+import { API_BASE, checkHouseholdWrite, demoAdminHeaders, householdApiBase } from './core';
 import { withRequestDeadline } from './deadline';
 
 /** Keep status for quiet polling/backoff without retaining a response body or credential. */
@@ -25,6 +25,7 @@ export class HomeAssistantBridgeApiError extends Error {
 }
 
 async function bridgeRequest<T>(url: string, schema: z.ZodType<T>, init: RequestInit) {
+  checkHouseholdWrite(url, init.method);
   try {
     return await withRequestDeadline(init, async (boundedInit) => {
       const response = await fetch(url, {

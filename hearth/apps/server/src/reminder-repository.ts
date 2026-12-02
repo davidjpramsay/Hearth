@@ -202,6 +202,21 @@ export class ReminderService implements ReminderRepository {
       ReminderCommandResultSchema,
       () => {
         const current = this.findReminder(householdId, reminderId);
+        const expected = input.expectedDetails;
+        if (expected !== undefined) {
+          const saved = publicReminder(current);
+          if (
+            saved.title !== expected.title ||
+            saved.dueLocalDate !== expected.dueLocalDate ||
+            saved.dueAt !== expected.dueAt ||
+            saved.hasDueTime !== expected.hasDueTime
+          ) {
+            throw new RepositoryError(
+              'CONFLICT',
+              'This reminder changed. Reopen Edit to see the latest details.',
+            );
+          }
+        }
         const updated: StoredReminder = {
           ...current,
           title: input.title,

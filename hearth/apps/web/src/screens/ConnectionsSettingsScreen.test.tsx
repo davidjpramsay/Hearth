@@ -81,7 +81,8 @@ describe('Home Assistant connection direction summary', () => {
         { timeout: 5000 },
       ),
     ).toBeVisible();
-    expect(screen.getByText('Approved Home Assistant access to Hearth.')).toBeVisible();
+    expect(screen.getByText('Home Assistant controls Hearth · Access enabled')).toBeVisible();
+    expect(screen.getByText('Hearth runs home actions · Set up')).toBeVisible();
   });
   it('keeps a missing grant separate from an unconfirmed access read', async () => {
     vi.mocked(homeAssistantBridgeApi.getConnection).mockResolvedValue(null);

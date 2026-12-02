@@ -27,7 +27,7 @@ export function SettingsMenuLink({
 }: Omit<ComponentProps<typeof SettingsLink>, 'children'> & {
   icon: IconName;
   label: string;
-  description?: string | undefined;
+  description?: ReactNode;
   status?: ReactNode;
   iconClassName?: string;
   titleClassName?: string;

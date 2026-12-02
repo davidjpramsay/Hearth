@@ -1,5 +1,22 @@
 # Hearth v2 television and companion UX specification
 
+## Recovery, phone navigation and Today
+
+- After startup, a temporary runtime connection failure keeps the current page and its drafts
+  visible. A single retry checks the connection. Household writes resume after confirmation.
+  A confirmed loss of private access closes the session view.
+- If a screen fails to load, the navigation remains available. **Try again** fetches failed
+  local page assets and reloads. **Return to Today** takes the family back to the dashboard.
+- Reminder edits start with the current saved details. Moving a timed reminder to another date
+  keeps its household clock time. If a clock change skips that time, the adult can choose another
+  date. Clearing the date also clears the time.
+- People keeps an unanswered addition available for exact retry. Removing a person requires
+  confirming their name. Owner and current-administrator protection still applies.
+- Adult phones show **Phones & screens** and **Connections** at the top of More. Connections
+  reports each direction of Home Assistant access independently. On TV Today beside a portrait
+  photo, the event title has its own row above the time and person, and the chore check retains
+  its spoken action label.
+
 ## Morning / Afternoon linked chores (D-136)
 
 Both routines use the existing board and school/weekend editor. Morning keeps its sun icon; Afternoon

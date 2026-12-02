@@ -34,7 +34,7 @@ for (const viewport of [
         page.getByRole('heading', { name: 'Welcome to Hearth', exact: true }),
       ).toBeVisible();
       await expect(
-        page.getByText('Your phone is connected. Home Assistant is optional.'),
+        page.getByText('This is a demo home. Home Assistant is optional.'),
       ).toBeVisible();
       await expect(page.getByRole('link', { name: /Add your family/ })).toBeFocused();
       await page.screenshot({

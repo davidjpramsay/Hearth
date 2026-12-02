@@ -21,6 +21,41 @@ afterEach(async () => {
 });
 
 describe('SQLite admin repository', () => {
+  it('commits one person and one audit across lost replies and restarts, while allowing shared names', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'hearth-member-retry-'));
+    temporaryDirectories.push(directory);
+    const path = join(directory, 'hearth.sqlite');
+    const input = {
+      requestId: 'request_member_retry',
+      displayName: 'Alex',
+      role: 'child' as const,
+      color: '#227755',
+      administrator: false,
+    };
+    const first = await openHearthDatabase(path);
+    const member = await new SqliteAdminRepository(first).createMember(
+      DEMO_HOUSEHOLD_ID,
+      DEMO_ADMIN_ACTOR_ID,
+      input,
+    );
+    first.close();
+    const reopened = await openHearthDatabase(path);
+    try {
+      const repository = new SqliteAdminRepository(reopened);
+      const add = (command: typeof input) =>
+        repository.createMember(DEMO_HOUSEHOLD_ID, DEMO_ADMIN_ACTOR_ID, command);
+      expect(await add(input)).toEqual(member);
+      await expect(add({ ...input, color: '#112233' })).rejects.toThrow(/already used/);
+      expect(
+        (await repository.getActivity(DEMO_HOUSEHOLD_ID, DEMO_ADMIN_ACTOR_ID, 20)).filter(
+          (entry) => entry.action === 'member.create',
+        ),
+      ).toHaveLength(1);
+      expect((await add({ ...input, requestId: 'request_second_person' })).id).not.toBe(member.id);
+    } finally {
+      reopened.close();
+    }
+  });
   it('reads one safe household activity stream across repository boundaries', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'hearth-activity-'));
     temporaryDirectories.push(directory);

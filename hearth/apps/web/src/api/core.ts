@@ -11,6 +11,7 @@ import { HearthTransportError } from './transportError';
 export const API_BASE = import.meta.env.VITE_HEARTH_API_BASE ?? '/api/v1';
 
 let runtimeContext: RuntimeContext | null = null;
+let householdWritesPaused = false;
 
 export class HearthApiError extends Error {
   constructor(
@@ -24,12 +25,14 @@ export class HearthApiError extends Error {
 
 export const demoAdminHeaders = { 'X-Hearth-Demo-Actor': 'member_maya' } as const;
 
-export function configureHearthClient(runtime: RuntimeContext): void {
+export function configureHearthClient(runtime: RuntimeContext, pauseWrites = false): void {
   runtimeContext = RuntimeContextSchema.parse(runtime);
+  householdWritesPaused = pauseWrites;
 }
 
 export function clearHearthClient(): void {
   runtimeContext = null;
+  householdWritesPaused = false;
 }
 
 export function getHearthRuntime(): RuntimeContext {
@@ -80,7 +83,20 @@ export async function requestRaw(url: string, init?: RequestInit): Promise<Respo
   return withRequestDeadline(init, (boundedInit) => fetchResponse(url, boundedInit));
 }
 
+export class HouseholdWritePausedError extends Error {}
+
+export function checkHouseholdWrite(url: string, method = 'GET'): void {
+  if (
+    householdWritesPaused &&
+    url.startsWith(`${API_BASE}/households/`) &&
+    !['GET', 'HEAD'].includes(method.toUpperCase())
+  ) {
+    throw new HouseholdWritePausedError('Reconnect to Hearth before saving.');
+  }
+}
+
 async function fetchResponse(url: string, init?: RequestInit): Promise<Response> {
+  checkHouseholdWrite(url, init?.method);
   const response = await fetch(url, {
     ...init,
     headers: {

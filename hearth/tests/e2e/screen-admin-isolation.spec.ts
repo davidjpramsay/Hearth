@@ -124,58 +124,77 @@ for (const viewport of [
   });
 }
 
-test('all admin routes and restored/encoded links return a paired screen to the family dashboard', async ({
-  page,
-  request,
-}) => {
-  await connectScreen(page, request);
-  let adultReads = 0;
-  page.on('request', (request) => {
-    if (request.url().includes('/api/v1/auth/')) adultReads++;
+test.describe('Paired screen navigation', () => {
+  let adultReads: number;
+  test.beforeEach(async ({ page, request }) => {
+    await connectScreen(page, request);
+    adultReads = 0;
+    page.on('request', (request) => {
+      if (request.url().includes('/api/v1/auth/')) adultReads++;
+    });
   });
-  for (const path of [
-    '/admin',
-    '/admin/get-started',
-    '/admin/household',
-    '/admin/people',
-    '/admin/access',
-    '/admin/today',
-    '/admin/televisions',
-    '/admin/connections',
-    '/admin/connections/calendar',
-    '/admin/connections/home-assistant',
-    '/admin/connections/indoor-sensors',
-    '/admin/planning',
-    '/admin/lists',
-    '/admin/meals',
-    '/admin/photos',
-    '/admin/routines',
-    '/admin/morning-routine',
-    '/admin/chore-day',
-    '/admin/pocket-money',
-    '/admin/system',
-    '/admin/activity',
-    '/admin/rewards',
-    '/pair',
-    '/ADMIN/people',
-    '/%61dmin/photos',
-    '/%70air',
-    '/admin/system/?from=screen#updates',
-  ]) {
-    await page.goto(path);
-    await expect(page).toHaveURL(/\/today$/);
-    await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
-    await expect(page.locator('.admin-desktop-rail, .admin-auth-gate')).toHaveCount(0);
-    await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+  test.afterEach(() => expect(adultReads).toBe(0));
+
+  const routes = {
+    household: [
+      '/admin',
+      '/admin/get-started',
+      '/admin/household',
+      '/admin/people',
+      '/admin/access',
+      '/admin/today',
+      '/admin/televisions',
+    ],
+    connections: [
+      '/admin/connections',
+      '/admin/connections/calendar',
+      '/admin/connections/home-assistant',
+      '/admin/connections/indoor-sensors',
+    ],
+    planning: [
+      '/admin/planning',
+      '/admin/lists',
+      '/admin/meals',
+      '/admin/photos',
+      '/admin/routines',
+      '/admin/morning-routine',
+      '/admin/chore-day',
+      '/admin/pocket-money',
+    ],
+    'system and saved links': [
+      '/admin/system',
+      '/admin/activity',
+      '/admin/rewards',
+      '/pair',
+      '/ADMIN/people',
+      '/%61dmin/photos',
+      '/%70air',
+      '/admin/system/?from=screen#updates',
+    ],
+  };
+  for (const [section, paths] of Object.entries(routes)) {
+    test(`returns to the family dashboard for ${section}`, async ({ page }) => {
+      for (const path of paths) {
+        await page.goto(path, { waitUntil: 'domcontentloaded' });
+        await expect(page).toHaveURL(/\/today$/);
+        await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
+        await expect(page.locator('.admin-desktop-rail, .admin-auth-gate')).toHaveCount(0);
+        await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+      }
+    });
   }
-  await page.reload();
-  await expect(page).toHaveURL(/\/today$/);
-  await page.goto('/calendar/agenda');
-  await page.goBack();
-  await expect(page).toHaveURL(/\/today$/);
-  await page.goto('/admin/appearance');
-  await expect(page).toHaveURL(/\/appearance$/);
-  expect(adultReads).toBe(0);
+
+  test('keeps family navigation on reload, Back and the old Appearance link', async ({ page }) => {
+    await page.goto('/admin/system/?from=screen#updates');
+    await expect(page).toHaveURL(/\/today$/);
+    await page.reload();
+    await expect(page).toHaveURL(/\/today$/);
+    await page.goto('/calendar/agenda');
+    await page.goBack();
+    await expect(page).toHaveURL(/\/today$/);
+    await page.goto('/admin/appearance');
+    await expect(page).toHaveURL(/\/appearance$/);
+  });
 });
 
 test('unconfigured weather gives a paired screen phone guidance without a settings link', async ({

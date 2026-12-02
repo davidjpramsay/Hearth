@@ -14,7 +14,7 @@ test.afterEach(async ({ page }) => {
 const evidence = resolve('docs/evidence/today-polish');
 
 test.beforeEach(async ({ request, page }) => {
-  await request.post('http://127.0.0.1:4310/api/v1/demo/reset');
+  expect((await request.post('/api/v1/demo/reset')).ok()).toBe(true);
   await stabilizePhotoPlayback(page);
 });
 
@@ -206,22 +206,24 @@ for (const viewport of [
         rows.every((row) => {
           const rowBox = row.getBoundingClientRect();
           const rowCenter = (rowBox.top + rowBox.bottom) / 2;
-          const alignedParts = [
-            row.querySelector('.event-row__time'),
-            row.querySelector('.event-row__rule'),
-            row.querySelector('.event-row__body'),
-            row.querySelector('.avatar, .family-avatar'),
-          ];
-          return alignedParts.every((part) => {
-            if (part === null) return false;
-            const partBox = part.getBoundingClientRect();
-            const partCenter = (partBox.top + partBox.bottom) / 2;
-            return (
-              Math.abs(partCenter - rowCenter) <= 1 &&
-              partBox.top >= rowBox.top &&
-              partBox.bottom <= rowBox.bottom
-            );
-          });
+          const box = (selector: string) => row.querySelector(selector)!.getBoundingClientRect();
+          const title = box('.event-row__body strong');
+          const name = box('.event-row__body span');
+          const time = box('.event-row__time');
+          const rule = box('.event-row__rule');
+          const avatar = box('.avatar, .family-avatar');
+          const center = (part: DOMRect) => (part.top + part.bottom) / 2;
+          return (
+            [rule, avatar].every((part) => Math.abs(center(part) - rowCenter) <= 1) &&
+            [title, time, name, rule, avatar].every(
+              (part) => part.top >= rowBox.top && part.bottom <= rowBox.bottom,
+            ) &&
+            title.bottom <= Math.min(time.top, name.top) &&
+            Math.abs(center(time) - center(name)) <= 1 &&
+            time.right <= name.left &&
+            title.left >= rule.right &&
+            title.right <= avatar.left
+          );
         }),
       ),
     ).toBe(true);

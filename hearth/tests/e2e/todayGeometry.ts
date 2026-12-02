@@ -49,11 +49,14 @@ export async function expectTodayGeometry(page: Page, television = true) {
       for (const row of dashboard.querySelectorAll('.event-row, .chore-row')) {
         const bounds = row.getBoundingClientRect();
         for (const part of row.querySelectorAll(
-          '.event-row__body, .chore-row__copy, .avatar, .chore-row__action',
+          '.event-row__body, .event-row__body > *, .event-row__time, .chore-row__copy, .avatar, .family-avatar, .chore-row__action',
         )) {
+          // The portrait grid lays the title and owner out directly. Their
+          // display:contents parent has no box; both children are checked here.
+          if (getComputedStyle(part).display === 'contents') continue;
           const box = part.getBoundingClientRect();
           if (box.top < bounds.top - 1 || box.bottom > bounds.bottom + 1)
-            issues.push(`${part.className}: spills outside its row`);
+            issues.push(`${part.className || part.tagName}: spills outside its row`);
         }
       }
     }

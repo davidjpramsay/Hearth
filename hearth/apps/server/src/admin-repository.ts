@@ -127,6 +127,7 @@ export class InMemoryAdminRepository implements AdminRepository {
   private audits: AuditSummary[] = [];
   private memberAvatars = new Map<string, MemberAvatarAsset & { originalAvatarUrl: string }>();
   private avatarReceipts = new Map<string, MemberAvatarCommandResult>();
+  private memberCreateReceipts = new Map<string, MemberCreateReceipt>();
   private sequence = 1;
 
   constructor(private readonly now: () => Date = () => new Date()) {}
@@ -182,9 +183,16 @@ export class InMemoryAdminRepository implements AdminRepository {
     input: CreateMemberRequest,
   ): Promise<Member> {
     this.assertAdmin(householdId, actorId);
+    const fingerprint = memberCreateFingerprint(actorId, input);
+    const receipt = this.memberCreateReceipts.get(input.requestId);
+    if (receipt) return replayMemberCreate(receipt, fingerprint);
     const member = memberFromInput(`member_demo_${this.sequence++}`, input);
     this.household.members.push(member);
     this.writeAudit('member.create', member.id, actorId);
+    this.memberCreateReceipts.set(input.requestId, {
+      fingerprint,
+      member: structuredClone(member),
+    });
     return member;
   }
 
@@ -440,6 +448,7 @@ export class InMemoryAdminRepository implements AdminRepository {
     this.audits = [];
     this.memberAvatars.clear();
     this.avatarReceipts.clear();
+    this.memberCreateReceipts.clear();
     this.sequence = 1;
   }
 
@@ -584,28 +593,48 @@ export class SqliteAdminRepository implements AdminRepository {
     input: CreateMemberRequest,
   ): Promise<Member> {
     this.assertAdmin(householdId, actorId);
-    const id = `member_setup_${this.nextSequence('members')}`;
-    const member = memberFromInput(id, input);
-    const now = this.now().toISOString();
-    this.database
-      .prepare(
-        `INSERT INTO members
+    return this.database
+      .transaction(() => {
+        const fingerprint = memberCreateFingerprint(actorId, input);
+        const receipt = this.database
+          .prepare(
+            "SELECT response_json FROM command_receipts WHERE household_id = ? AND request_id = ? AND command_type = 'member.create'",
+          )
+          .get(householdId, input.requestId) as { response_json: string } | undefined;
+        if (receipt)
+          return replayMemberCreate(
+            JSON.parse(receipt.response_json) as MemberCreateReceipt,
+            fingerprint,
+          );
+        const id = `member_setup_${this.nextSequence('members')}`;
+        const member = memberFromInput(id, input);
+        const now = this.now().toISOString();
+        this.database
+          .prepare(
+            `INSERT INTO members
           (id, household_id, display_name, colour, avatar_key, role, archived_at, created_at, updated_at, capabilities_json)
          VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
-      )
-      .run(
-        member.id,
-        householdId,
-        member.displayName,
-        member.color,
-        member.avatarUrl,
-        member.role,
-        now,
-        now,
-        JSON.stringify(member.capabilities),
-      );
-    this.writeAudit(householdId, actorId, 'member.create', member.id, input.requestId);
-    return member;
+          )
+          .run(
+            member.id,
+            householdId,
+            member.displayName,
+            member.color,
+            member.avatarUrl,
+            member.role,
+            now,
+            now,
+            JSON.stringify(member.capabilities),
+          );
+        this.writeAudit(householdId, actorId, 'member.create', member.id, input.requestId);
+        this.database
+          .prepare(
+            "INSERT INTO command_receipts (household_id, request_id, command_type, response_json, created_at) VALUES (?, ?, 'member.create', ?, ?)",
+          )
+          .run(householdId, input.requestId, JSON.stringify({ fingerprint, member }), now);
+        return member;
+      })
+      .immediate();
   }
 
   async updateMember(
@@ -1316,6 +1345,25 @@ export class SqliteAdminRepository implements AdminRepository {
     };
     return row.count + 1;
   }
+}
+
+interface MemberCreateReceipt {
+  fingerprint: string;
+  member: Member;
+}
+
+function memberCreateFingerprint(actorId: string, input: CreateMemberRequest): string {
+  return createHash('sha256')
+    .update(
+      JSON.stringify([actorId, input.displayName, input.role, input.color, input.administrator]),
+    )
+    .digest('hex');
+}
+
+function replayMemberCreate(receipt: MemberCreateReceipt, fingerprint: string): Member {
+  if (receipt.fingerprint !== fingerprint)
+    throw new RepositoryError('CONFLICT', 'That request was already used for another change.');
+  return MemberSchema.parse(receipt.member);
 }
 
 function memberFromInput(

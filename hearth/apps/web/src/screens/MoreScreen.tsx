@@ -13,6 +13,13 @@ interface MoreLink {
 
 const baseGroups: Array<{ title: string; links: MoreLink[] }> = [
   {
+    title: 'Household devices',
+    links: [
+      { title: 'Phones & screens', icon: 'television', path: '/admin/televisions' },
+      { title: 'Connections', icon: 'link', path: '/admin/connections' },
+    ],
+  },
+  {
     title: 'Family',
     links: [
       { title: 'Fitness', icon: 'weights', path: '/fitness' },
@@ -63,16 +70,6 @@ const baseGroups: Array<{ title: string; links: MoreLink[] }> = [
         title: 'Chores, routines & pocket money',
         icon: 'wallet',
         path: '/admin/planning',
-      },
-      {
-        title: 'Connections',
-        icon: 'link',
-        path: '/admin/connections',
-      },
-      {
-        title: 'Phones & screens',
-        icon: 'television',
-        path: '/admin/televisions',
       },
     ],
   },

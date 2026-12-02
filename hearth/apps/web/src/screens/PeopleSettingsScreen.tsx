@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, RotateCcw } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import './PeopleSettingsScreen.css';
 
@@ -8,6 +8,9 @@ import type { Member as HearthMember } from '@hearth/shared';
 
 import { adminApi as hearthApi } from '../api/admin';
 import { createRequestId } from '../api/core';
+import { useCommandMutation } from '../hooks/useCommandMutation';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
+import { isTransientReadError } from '../runtime/startupRecovery';
 import { queryKeys } from '../api/queryKeys';
 import { AdminError, AdminPage, AdminQueryState } from '../components/AdminPage';
 import { Avatar } from '../components/Avatar';
@@ -44,7 +47,13 @@ export function PeopleSettingsScreen() {
   const refresh = async () => queryClient.invalidateQueries({ queryKey: queryKeys.admin });
   const refreshHousehold = async () =>
     queryClient.invalidateQueries({ queryKey: [queryKeys.today[0]] });
-  const create = useMutation({ mutationFn: hearthApi.createMember, onSuccess: refresh });
+  const [addingPerson, setAddingPerson] = useState(false);
+  useUnsavedChanges(addingPerson);
+  const create = useCommandMutation('member_create', {
+    mutationFn: (fields: MemberFields, requestId) =>
+      hearthApi.createMember({ ...fields, requestId }),
+    onSuccess: refresh,
+  });
   const update = useMutation({
     mutationFn: ({ memberId, fields }: { memberId: string; fields: MemberFields }) =>
       hearthApi.updateMember(memberId, { requestId: createRequestId('member_update'), ...fields }),
@@ -66,7 +75,10 @@ export function PeopleSettingsScreen() {
     onSuccess: refreshHousehold,
   });
   if (admin.isPending) return <AdminQueryState title="People" />;
-  if (phoneAccess && (phones.isPending || phones.isError))
+  if (
+    phoneAccess &&
+    (phones.data === undefined || (phones.isError && !isTransientReadError(phones.error)))
+  )
     return (
       <AdminQueryState title="People" error={phones.error} onRetry={() => void phones.refetch()} />
     );
@@ -81,18 +93,31 @@ export function PeopleSettingsScreen() {
 
   function addMember(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const fields = memberFields(new FormData(event.currentTarget));
-    create.mutate({ requestId: createRequestId('member_create'), ...fields });
-    if (!create.isError) event.currentTarget.reset();
+    const form = event.currentTarget;
+    const fields = memberFields(new FormData(form));
+    create.mutate(fields, {
+      onSuccess: () => {
+        if (JSON.stringify(memberFields(new FormData(form))) === JSON.stringify(fields)) {
+          form.reset();
+          setAddingPerson(false);
+        }
+      },
+    });
   }
 
   return (
     <AdminPage title="People">
+      {phoneAccess && phones.isError ? (
+        <AdminError
+          message="Phone access could not be refreshed."
+          onRetry={() => void phones.refetch()}
+        />
+      ) : null}
       <div className="member-editor-list">
         {admin.data.household.members.map((member) => (
           <MemberEditor
             actorId={admin.data.actor.id}
-            archivePending={archive.isPending}
+            archivePending={archive.isPending || (phoneAccess && phones.isError)}
             member={member}
             ownerMember={
               phones.data?.connections.some(
@@ -126,7 +151,11 @@ export function PeopleSettingsScreen() {
         />
       ) : null}
       {photoInputError !== null ? <AdminError message={photoInputError} /> : null}
-      <form className="admin-form admin-form--add-member" onSubmit={addMember}>
+      <form
+        className="admin-form admin-form--add-member"
+        onSubmit={addMember}
+        onChange={() => setAddingPerson(true)}
+      >
         <h2>Add someone</h2>
         <label>
           Display name
@@ -147,6 +176,11 @@ export function PeopleSettingsScreen() {
         <button className="admin-submit" disabled={create.isPending} type="submit">
           {create.isPending ? 'Adding…' : 'Add person'}
         </button>
+        {create.isError ? (
+          <button type="button" className="admin-secondary" onClick={create.retryCommand}>
+            Retry previous addition
+          </button>
+        ) : null}
       </form>
       {selectedPhoto === null ? null : (
         <MemberAvatarDialog
@@ -194,6 +228,19 @@ function MemberEditor({
   ownerMember: boolean;
 }) {
   const protectedMember = member.id === actorId || ownerMember;
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const keepButton = useRef<HTMLButtonElement>(null);
+  const removeButton = useRef<HTMLButtonElement>(null);
+  const restoreRemoveFocus = useRef(false);
+  useEffect(() => {
+    if (confirmRemove) {
+      keepButton.current?.focus();
+      restoreRemoveFocus.current = true;
+    } else if (restoreRemoveFocus.current) {
+      removeButton.current?.focus();
+      restoreRemoveFocus.current = false;
+    }
+  }, [confirmRemove]);
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSave(
@@ -270,11 +317,32 @@ function MemberEditor({
         <button className="admin-primary" disabled={savePending} type="submit">
           Save
         </button>
-        {protectedMember ? null : (
+        {protectedMember ? null : confirmRemove ? (
+          <>
+            <button
+              className="admin-secondary"
+              disabled={archivePending}
+              onClick={() => setConfirmRemove(false)}
+              ref={keepButton}
+              type="button"
+            >
+              Keep {member.displayName}
+            </button>
+            <button
+              className="admin-danger"
+              disabled={archivePending}
+              onClick={onArchive}
+              type="button"
+            >
+              Remove {member.displayName}
+            </button>
+          </>
+        ) : (
           <button
             className="admin-danger"
             disabled={archivePending}
-            onClick={onArchive}
+            onClick={() => setConfirmRemove(true)}
+            ref={removeButton}
             type="button"
           >
             Remove

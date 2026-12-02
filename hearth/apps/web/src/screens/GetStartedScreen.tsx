@@ -4,13 +4,16 @@ import { phoneApi } from '../api/phoneConnections';
 import { AdminPage, AdminQueryState } from '../components/AdminPage';
 import { SettingsMenu, SettingsMenuLink } from '../components/SettingsMenu';
 import { useAdminQuery } from '../hooks/useAdminQueries';
+import { useHearthRuntime } from '../runtime/context';
 import './GetStartedScreen.css';
 
 export function GetStartedScreen() {
   const admin = useAdminQuery();
+  const privateHome = useHearthRuntime().mode === 'private';
   const recovery = useQuery({
     queryKey: ['phone-recovery'],
     queryFn: phoneApi.recovery,
+    enabled: privateHome,
     retry: false,
   });
   if (admin.data === undefined)
@@ -38,7 +41,10 @@ export function GetStartedScreen() {
         <img src="/brand/hearth-mark.png" alt="" />
         <div>
           <h2>{admin.data.household.name}</h2>
-          <p>Your phone is connected. Home Assistant is optional.</p>
+          <p>
+            {privateHome ? 'Your phone is connected.' : 'This is a demo home.'} Home Assistant is
+            optional.
+          </p>
         </div>
       </div>
       <section className="setup-group" aria-labelledby="setup-home-title">
@@ -82,13 +88,15 @@ export function GetStartedScreen() {
             description="Save a private recovery card or trust another connected adult phone."
             status={
               <span>
-                {recovery.isPending
-                  ? 'Checking…'
-                  : recovery.isError
-                    ? 'Check recovery'
-                    : safeRecovery
-                      ? 'Recovery set up'
-                      : 'Set up recovery'}
+                {!privateHome
+                  ? 'Available in a private home'
+                  : recovery.isPending
+                    ? 'Checking…'
+                    : recovery.isError
+                      ? 'Check recovery'
+                      : safeRecovery
+                        ? 'Recovery set up'
+                        : 'Set up recovery'}
               </span>
             }
           />

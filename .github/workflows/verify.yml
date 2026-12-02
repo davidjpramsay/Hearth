@@ -90,8 +90,8 @@ jobs:
           name: browser-build
           path: hearth
 
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Install Playwright Chromium and WebKit
+        run: pnpm exec playwright install --with-deps --only-shell chromium webkit
 
       - name: Test the built app with an isolated demo database
         run: pnpm test:e2e:built --shard=${{ matrix.shard }}/4 --reporter=line,blob

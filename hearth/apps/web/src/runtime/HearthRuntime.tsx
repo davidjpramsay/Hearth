@@ -2,10 +2,15 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 
 import { configureHearthClient } from '../api/core';
-import { retryStartupRead, startupRetryDelay } from './startupRecovery';
+import {
+  isAccessDenied,
+  isTransientReadError,
+  retryStartupRead,
+  startupRetryDelay,
+} from './startupRecovery';
 import { runtimeApi as hearthApi } from '../api/runtime';
 import { authStatusQueryKey } from '../auth/queryKeys';
-import { RuntimeContextValue } from './context';
+import { RetryRuntimeRead, RuntimeContextValue } from './context';
 import { clearIdentityAndReload } from '../auth/signOut';
 import { subscribeScreenAccessChange } from '../auth/screenAccessChange';
 import {
@@ -66,6 +71,15 @@ export function HearthRuntimeBootstrap({ children }: { children: ReactNode }) {
     });
   }, [queryClient]);
 
+  const lostAccess =
+    runtime.data?.mode === 'private' &&
+    runtime.data.household !== null &&
+    (isAccessDenied(runtime.error) || (auth.isEnabled && isAccessDenied(auth.error)));
+  useEffect(() => {
+    if (lostAccess) void clearIdentityAndReload(queryClient, '/today');
+  }, [lostAccess, queryClient]);
+  if (lostAccess) return <SecureSetupLoading />;
+
   if (runtime.isPending) {
     return (
       <main className="runtime-gate" aria-busy="true" aria-live="polite">
@@ -83,7 +97,7 @@ export function HearthRuntimeBootstrap({ children }: { children: ReactNode }) {
     );
   }
 
-  if (runtime.isError) {
+  if (runtime.data === undefined || (runtime.isError && !isTransientReadError(runtime.error))) {
     return (
       <main className="runtime-gate" role="alert">
         <img alt="" src="/brand/hearth-mark.png" />
@@ -192,8 +206,19 @@ export function HearthRuntimeBootstrap({ children }: { children: ReactNode }) {
     ...runtime.data,
     sharedScreen: runtime.data.sharedScreen === true || auth.data?.sharedScreen === true,
   };
-  configureHearthClient(context);
-  return <RuntimeContextValue.Provider value={context}>{children}</RuntimeContextValue.Provider>;
+  const retryRead =
+    runtime.isError || (auth.isError && context.mode === 'private' && !context.sharedScreen)
+      ? () => {
+          if (runtime.isError) void runtime.refetch();
+          if (auth.isError && !context.sharedScreen) void auth.refetch();
+        }
+      : null;
+  configureHearthClient(context, retryRead !== null);
+  return (
+    <RuntimeContextValue.Provider value={context}>
+      <RetryRuntimeRead.Provider value={retryRead}>{children}</RetryRuntimeRead.Provider>
+    </RuntimeContextValue.Provider>
+  );
 }
 
 function SecureSetupLoading() {

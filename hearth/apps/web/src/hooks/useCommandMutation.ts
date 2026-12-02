@@ -1,7 +1,7 @@
 import { useMutation, type UseMutationOptions, type MutateOptions } from '@tanstack/react-query';
 import { useRef } from 'react';
 
-import { createRequestId, HearthApiError } from '../api/core';
+import { createRequestId, HearthApiError, HouseholdWritePausedError } from '../api/core';
 
 /** An unanswered command is one immutable intent, not a new write on each click. */
 export function useCommandMutation<TData, TVariables>(
@@ -40,15 +40,16 @@ export function useCommandMutation<TData, TVariables>(
         // A rejected command is known not to have succeeded; a lost reply is ambiguous.
         if (
           !command.ambiguous &&
-          error instanceof HearthApiError &&
-          [
-            'VALIDATION_ERROR',
-            'UNAUTHENTICATED',
-            'FORBIDDEN',
-            'NOT_FOUND',
-            'DUPLICATE_ITEM',
-            'CONFLICT',
-          ].includes(error.payload.error.code)
+          (error instanceof HouseholdWritePausedError ||
+            (error instanceof HearthApiError &&
+              [
+                'VALIDATION_ERROR',
+                'UNAUTHENTICATED',
+                'FORBIDDEN',
+                'NOT_FOUND',
+                'DUPLICATE_ITEM',
+                'CONFLICT',
+              ].includes(error.payload.error.code)))
         ) {
           pending.current = null;
         } else command.ambiguous = true;

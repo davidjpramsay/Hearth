@@ -481,6 +481,16 @@ be archived.
 - completion flag and completion timestamp
 - created/updated timestamps and a soft-delete timestamp
 
+The editor sends the title, date, due instant and time flag it opened as optional
+`expectedDetails` on an update. Inside the write transaction, a mismatch returns
+`CONFLICT` and preserves the saved details. Completion is independent. Earlier clients
+can omit the precondition. Exact replay of an accepted request returns its original result.
+
+Adding a person stores a `member.create` receipt in `command_receipts` in the same
+transaction as the person and audit entry. The receipt binds the request to the household,
+adult and submitted fields. Repeating it returns the original member. Reusing it for a
+different change returns a conflict. Two people can share a display name.
+
 Create, edit, complete, reopen and remove commands use opaque request IDs. The reminder mutation,
 command receipt and audit event commit atomically. Retrying the same request replays the original
 typed result rather than duplicating work. Migration `0027_native_reminders.sql` removes the retired

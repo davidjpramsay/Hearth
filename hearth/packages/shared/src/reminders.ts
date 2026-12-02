@@ -48,12 +48,16 @@ export const ReminderOverviewSchema = z
   })
   .strict();
 
-export const CreateReminderRequestSchema = CommandRequestSchema.extend({
-  title: ReminderTitleSchema,
-  dueLocalDate: LocalDateSchema.nullable(),
-  dueAt: TimestampSchema.nullable(),
-  hasDueTime: z.boolean(),
-})
+const ReminderDetailsSchema = z
+  .object({
+    title: ReminderTitleSchema,
+    dueLocalDate: LocalDateSchema.nullable(),
+    dueAt: TimestampSchema.nullable(),
+    hasDueTime: z.boolean(),
+  })
+  .strict();
+
+export const CreateReminderRequestSchema = CommandRequestSchema.extend(ReminderDetailsSchema.shape)
   .strict()
   .superRefine((value, context) => {
     if (value.hasDueTime && (value.dueAt === null || value.dueLocalDate === null)) {
@@ -79,7 +83,9 @@ export const CreateReminderRequestSchema = CommandRequestSchema.extend({
     }
   });
 
-export const UpdateReminderRequestSchema = CreateReminderRequestSchema;
+export const UpdateReminderRequestSchema = CreateReminderRequestSchema.safeExtend({
+  expectedDetails: ReminderDetailsSchema.optional(),
+});
 
 export const SetReminderCompletionRequestSchema = CommandRequestSchema.extend({
   isCompleted: z.boolean(),

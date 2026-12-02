@@ -30,7 +30,7 @@ describe('patched lint glob dependency', () => {
     ) => { globParts: string[][] };
   };
   it('uses the upstream fix with both old callable and new named imports', async () => {
-    expect(eslint('minimatch/package.json').version).toBe('11.0.1');
+    expect(eslint('minimatch/package.json').version).toBe('11.0.10');
     expect(glob('src/app.ts', '**/*.ts')).toBe(true);
     expect(glob.minimatch('src/app.js', '**/*.ts')).toBe(false);
     const entry = new URL(
@@ -42,11 +42,13 @@ describe('patched lint glob dependency', () => {
     expect(esm.default('src/app.ts', '**/*.ts')).toBe(true);
   });
   it('keeps upstream amplification limits in force', () => {
-    const result = new glob.Minimatch('**/../a/b/'.repeat(12) + '*', {
-      optimizationLevel: 2,
-      braceExpandMax: 64,
-    });
-    expect(result.globParts.length).toBeLessThanOrEqual(64);
+    expect(
+      () =>
+        new glob.Minimatch('**/../a/b/'.repeat(12) + '*', {
+          optimizationLevel: 2,
+          braceExpandMax: 64,
+        }),
+    ).toThrow(/too many patterns/);
   });
   it('still checks accessible labels with wildcard custom controls', () => {
     const lint = new Linter();

@@ -1,9 +1,11 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useContext, useEffect } from 'react';
 
 import { useAppearance } from './appearance/appearance';
 import { AppShell } from './components/AppShell';
-import { LoadingState } from './components/Status';
+import { LoadingState, StatusBanner } from './components/Status';
+import { RouteRecoveryBoundary } from './components/RouteRecoveryBoundary';
+import { RetryRuntimeRead } from './runtime/context';
 import { useRemoteNavigation } from './focus/useRemoteNavigation';
 import { useScenario } from './hooks/useScenario';
 import { useHostedReleaseRefresh } from './hooks/useHostedReleaseRefresh';
@@ -164,6 +166,7 @@ const WordGuessScreen = lazy(async () => ({
 
 export function App() {
   const location = useLocation();
+  const retryRuntime = useContext(RetryRuntimeRead);
   const { preferences } = useAppearance();
   const { scenario, preparing, error } = useScenario();
   useHostedReleaseRefresh();
@@ -179,136 +182,151 @@ export function App() {
   useRemoteNavigation(initialFocus);
   return (
     <AppShell>
+      {retryRuntime !== null ? (
+        <StatusBanner kind="offline">
+          Connection interrupted. Your changes are still here.{' '}
+          <button
+            className="text-action focusable"
+            type="button"
+            data-focus-id="runtime-retry"
+            onClick={retryRuntime}
+          >
+            Try again
+          </button>
+        </StatusBanner>
+      ) : null}
       {error === null ? null : (
         <div className="bootstrap-error" role="alert">
           {error}
         </div>
       )}
-      <Suspense fallback={<LoadingState />}>
-        <ModuleRouteBoundary>
-          <Routes>
-            <Route
-              path="/today"
-              element={<TodayScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route path="/calendar" element={<Navigate replace to="/calendar/agenda" />} />
-            <Route
-              path="/calendar/week"
-              element={<WeekScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route
-              path="/calendar/month"
-              element={<MonthScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route
-              path="/calendar/agenda"
-              element={<AgendaScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route path="/week" element={<LegacyCalendarRedirect view="week" />} />
-            <Route path="/month" element={<LegacyCalendarRedirect view="month" />} />
-            <Route
-              path="/weather"
-              element={<WeatherScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route
-              path="/chores"
-              element={<ChoresScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route
-              path="/lists"
-              element={<ListsScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route
-              path="/meals"
-              element={<MealsScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route
-              path="/photos"
-              element={<PhotosScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route
-              path="/reminders"
-              element={<RemindersScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route
-              path="/home"
-              element={<HomeScreen preparing={preparing} scenario={scenario} />}
-            />
-            <Route path="/more" element={<MoreScreen />} />
-            <Route path="/credits" element={<CreditsScreen />} />
-            <Route path="/games" element={<GamesMenuScreen />} />
-            <Route path="/games/connections" element={<GamesScreen />} />
-            <Route path="/games/connect-four" element={<ConnectFourScreen />} />
-            <Route path="/games/word-guess" element={<WordGuessScreen />} />
-            <Route path="/nba" element={<NbaScreen />} />
-            <Route path="/fitness" element={<FitnessScreen />} />
-            <Route path="/morning-routine" element={<MorningRoutineScreen key="morning" />} />
-            <Route
-              path="/afternoon-routine"
-              element={<MorningRoutineScreen key="afternoon" period="afternoon" />}
-            />
-            <Route path="/appearance" element={<AppearanceSettingsScreen />} />
-            <Route path="/admin/appearance" element={<Navigate replace to="/appearance" />} />
-            <Route
-              element={
-                <AdminAuthBoundary>
-                  <Outlet />
-                </AdminAuthBoundary>
-              }
-            >
-              <Route path="/admin" element={<AdminScreen />} />
-              <Route path="/admin/get-started" element={<GetStartedScreen />} />
-              <Route path="/admin/modules" element={<ModulesSettingsScreen />} />
-              <Route path="/admin/modules/games" element={<GameModulesSettingsScreen />} />
-              <Route path="/admin/nba" element={<NbaSettingsScreen />} />
+      <RouteRecoveryBoundary path={location.pathname}>
+        <Suspense fallback={<LoadingState />}>
+          <ModuleRouteBoundary>
+            <Routes>
               <Route
-                path="/admin/connections/indoor-sensors"
-                element={<IndoorSensorsSettingsScreen />}
+                path="/today"
+                element={<TodayScreen preparing={preparing} scenario={scenario} />}
               />
-              <Route path="/admin/fitness" element={<FitnessSettingsScreen />} />
-              <Route path="/admin/fitness/exercises" element={<FitnessLibraryScreen />} />
+              <Route path="/calendar" element={<Navigate replace to="/calendar/agenda" />} />
               <Route
-                path="/admin/morning-routine"
-                element={<MorningRoutineSettingsScreen key="morning" />}
+                path="/calendar/week"
+                element={<WeekScreen preparing={preparing} scenario={scenario} />}
               />
               <Route
-                path="/admin/afternoon-routine"
-                element={<MorningRoutineSettingsScreen key="afternoon" period="afternoon" />}
-              />
-              <Route path="/admin/household" element={<HouseholdSettingsScreen />} />
-              <Route path="/admin/people" element={<PeopleSettingsScreen />} />
-              <Route path="/admin/access" element={<AdultAccessScreen />} />
-              <Route path="/admin/today" element={<TodaySettingsScreen />} />
-              <Route path="/admin/televisions" element={<TelevisionsSettingsScreen />} />
-              <Route path="/admin/connections" element={<ConnectionsSettingsScreen />} />
-              <Route
-                path="/admin/connections/calendar"
-                element={<CalendarConnectionSettingsScreen />}
+                path="/calendar/month"
+                element={<MonthScreen preparing={preparing} scenario={scenario} />}
               />
               <Route
-                path="/admin/connections/home-assistant"
-                element={<HomeAssistantConnectionSettingsScreen />}
+                path="/calendar/agenda"
+                element={<AgendaScreen preparing={preparing} scenario={scenario} />}
               />
-              <Route path="/admin/planning" element={<PlanningSettingsScreen />} />
-              <Route path="/admin/lists" element={<ListsSettingsScreen />} />
-              <Route path="/admin/meals" element={<MealsSettingsScreen />} />
-              <Route path="/admin/photos" element={<PhotosSettingsScreen />} />
-              <Route path="/admin/routines" element={<RoutinesSettingsScreen />} />
-              <Route path="/admin/chore-day" element={<ChoreDaySettingsScreen />} />
-              <Route path="/admin/pocket-money" element={<PocketMoneySettingsScreen />} />
-              <Route path="/admin/system" element={<SystemHealthScreen />} />
-              <Route path="/admin/activity" element={<SystemActivityScreen />} />
+              <Route path="/week" element={<LegacyCalendarRedirect view="week" />} />
+              <Route path="/month" element={<LegacyCalendarRedirect view="month" />} />
               <Route
-                path="/admin/rewards"
-                element={<Navigate replace to="/admin/pocket-money" />}
+                path="/weather"
+                element={<WeatherScreen preparing={preparing} scenario={scenario} />}
               />
-            </Route>
-            <Route path="/pair" element={<PairingScreen />} />
-            <Route path="*" element={<Navigate replace to="/today" />} />
-          </Routes>
-          <PresentedRouteObserver onPresented={confirmPresentedPath} />
-        </ModuleRouteBoundary>
-      </Suspense>
+              <Route
+                path="/chores"
+                element={<ChoresScreen preparing={preparing} scenario={scenario} />}
+              />
+              <Route
+                path="/lists"
+                element={<ListsScreen preparing={preparing} scenario={scenario} />}
+              />
+              <Route
+                path="/meals"
+                element={<MealsScreen preparing={preparing} scenario={scenario} />}
+              />
+              <Route
+                path="/photos"
+                element={<PhotosScreen preparing={preparing} scenario={scenario} />}
+              />
+              <Route
+                path="/reminders"
+                element={<RemindersScreen preparing={preparing} scenario={scenario} />}
+              />
+              <Route
+                path="/home"
+                element={<HomeScreen preparing={preparing} scenario={scenario} />}
+              />
+              <Route path="/more" element={<MoreScreen />} />
+              <Route path="/credits" element={<CreditsScreen />} />
+              <Route path="/games" element={<GamesMenuScreen />} />
+              <Route path="/games/connections" element={<GamesScreen />} />
+              <Route path="/games/connect-four" element={<ConnectFourScreen />} />
+              <Route path="/games/word-guess" element={<WordGuessScreen />} />
+              <Route path="/nba" element={<NbaScreen />} />
+              <Route path="/fitness" element={<FitnessScreen />} />
+              <Route path="/morning-routine" element={<MorningRoutineScreen key="morning" />} />
+              <Route
+                path="/afternoon-routine"
+                element={<MorningRoutineScreen key="afternoon" period="afternoon" />}
+              />
+              <Route path="/appearance" element={<AppearanceSettingsScreen />} />
+              <Route path="/admin/appearance" element={<Navigate replace to="/appearance" />} />
+              <Route
+                element={
+                  <AdminAuthBoundary>
+                    <Outlet />
+                  </AdminAuthBoundary>
+                }
+              >
+                <Route path="/admin" element={<AdminScreen />} />
+                <Route path="/admin/get-started" element={<GetStartedScreen />} />
+                <Route path="/admin/modules" element={<ModulesSettingsScreen />} />
+                <Route path="/admin/modules/games" element={<GameModulesSettingsScreen />} />
+                <Route path="/admin/nba" element={<NbaSettingsScreen />} />
+                <Route
+                  path="/admin/connections/indoor-sensors"
+                  element={<IndoorSensorsSettingsScreen />}
+                />
+                <Route path="/admin/fitness" element={<FitnessSettingsScreen />} />
+                <Route path="/admin/fitness/exercises" element={<FitnessLibraryScreen />} />
+                <Route
+                  path="/admin/morning-routine"
+                  element={<MorningRoutineSettingsScreen key="morning" />}
+                />
+                <Route
+                  path="/admin/afternoon-routine"
+                  element={<MorningRoutineSettingsScreen key="afternoon" period="afternoon" />}
+                />
+                <Route path="/admin/household" element={<HouseholdSettingsScreen />} />
+                <Route path="/admin/people" element={<PeopleSettingsScreen />} />
+                <Route path="/admin/access" element={<AdultAccessScreen />} />
+                <Route path="/admin/today" element={<TodaySettingsScreen />} />
+                <Route path="/admin/televisions" element={<TelevisionsSettingsScreen />} />
+                <Route path="/admin/connections" element={<ConnectionsSettingsScreen />} />
+                <Route
+                  path="/admin/connections/calendar"
+                  element={<CalendarConnectionSettingsScreen />}
+                />
+                <Route
+                  path="/admin/connections/home-assistant"
+                  element={<HomeAssistantConnectionSettingsScreen />}
+                />
+                <Route path="/admin/planning" element={<PlanningSettingsScreen />} />
+                <Route path="/admin/lists" element={<ListsSettingsScreen />} />
+                <Route path="/admin/meals" element={<MealsSettingsScreen />} />
+                <Route path="/admin/photos" element={<PhotosSettingsScreen />} />
+                <Route path="/admin/routines" element={<RoutinesSettingsScreen />} />
+                <Route path="/admin/chore-day" element={<ChoreDaySettingsScreen />} />
+                <Route path="/admin/pocket-money" element={<PocketMoneySettingsScreen />} />
+                <Route path="/admin/system" element={<SystemHealthScreen />} />
+                <Route path="/admin/activity" element={<SystemActivityScreen />} />
+                <Route
+                  path="/admin/rewards"
+                  element={<Navigate replace to="/admin/pocket-money" />}
+                />
+              </Route>
+              <Route path="/pair" element={<PairingScreen />} />
+              <Route path="*" element={<Navigate replace to="/today" />} />
+            </Routes>
+            <PresentedRouteObserver onPresented={confirmPresentedPath} />
+          </ModuleRouteBoundary>
+        </Suspense>
+      </RouteRecoveryBoundary>
     </AppShell>
   );
 }

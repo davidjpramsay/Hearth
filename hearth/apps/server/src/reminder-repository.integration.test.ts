@@ -20,6 +20,42 @@ afterEach(async () => {
 });
 
 describe('Hearth reminder repository', () => {
+  it('checks the opened details inside the write, even for two edits in the same millisecond', async () => {
+    const database = await openHearthDatabase(':memory:');
+    try {
+      const clock = new FixedClock(DEMO_NOW);
+      const service = new ReminderService(new SqliteAdminRepository(database), database, {
+        seedDemo: true,
+        clock,
+      });
+      const original = {
+        title: 'Dentist',
+        dueLocalDate: '2026-08-04',
+        dueAt: '2026-08-04T01:00:00.000Z',
+        hasDueTime: true,
+      };
+      const { reminder } = await service.create(
+        DEMO_HOUSEHOLD_ID,
+        { ...original, requestId: 'request_test_create' },
+        DEMO_TV_ACTOR,
+      );
+      const edit = {
+        ...original,
+        title: 'Dentist appointment',
+        expectedDetails: original,
+        requestId: 'request_test_edit',
+      };
+      const save = (command: typeof edit) =>
+        service.update(DEMO_HOUSEHOLD_ID, reminder.id, command, DEMO_TV_ACTOR);
+      expect((await save(edit)).reminder.dueAt).toBe(original.dueAt);
+      expect((await save(edit)).replayed).toBe(true);
+      await expect(
+        save({ ...edit, title: 'Old draft', requestId: 'request_another_edit' }),
+      ).rejects.toThrow(/reminder changed/);
+    } finally {
+      database.close();
+    }
+  });
   it('rejects writes above capacity and keeps over-limit legacy rows readable and removable', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'hearth-reminder-capacity-'));
     temporaryDirectories.push(directory);

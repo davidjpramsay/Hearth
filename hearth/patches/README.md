@@ -1,9 +1,7 @@
 # Dependency patches
 
-`minimatch@11.0.1.patch` keeps the existing lint tools compatible with the upstream fix for
-[GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
-The registry currently identifies only 11.0.1 as patched, so the workspace replaces its older
-lint-tool copies rather than suppressing the advisory or reducing the audit level.
+`minimatch@11.0.10.patch` lets existing lint tools use the patched 11.0.10 release.
+The workspace pins that version for older consumers and audits the installed dependency tree.
 
 The patch only adds a callable CommonJS export and an ESM default export for the existing ESLint,
 configuration-array and JSX accessibility consumers. All named exports remain available. It does

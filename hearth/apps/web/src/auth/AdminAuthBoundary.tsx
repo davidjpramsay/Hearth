@@ -8,6 +8,7 @@ import { useSharedScreen } from '../runtime/sharedScreen';
 import { authenticateWithPasskey, passkeysAvailable } from './passkeys';
 import { authStatusQueryKey } from './queryKeys';
 import { PhoneAccess } from './PhoneAccess';
+import { isTransientReadError } from '../runtime/startupRecovery';
 
 export function AdminAuthBoundary({ children }: { children: ReactNode }) {
   const runtime = useHearthRuntime();
@@ -29,9 +30,9 @@ export function AdminAuthBoundary({ children }: { children: ReactNode }) {
   if (sharedScreen) return <Navigate replace to="/today" />;
   if (runtime.mode !== 'private') return children;
   if (auth.isPending) return <AdminAuthMessage title="Checking private access…" />;
-  if (auth.isError) {
+  if (auth.data === undefined || (auth.isError && !isTransientReadError(auth.error))) {
     return (
-      <AdminAuthMessage title="Hearth could not check your sign-in" detail={auth.error.message} />
+      <AdminAuthMessage title="Hearth could not check your sign-in" detail={auth.error?.message} />
     );
   }
   if (!auth.data.configured) {

@@ -1,5 +1,22 @@
 # Hearth v2 acceptance and definition of done
 
+## Household reliability and usability checks
+
+- In phone WebKit, open a timed reminder, rename it and read back its due time. A second
+  device's edit appears on reopening. Cancellation clears the draft. A stale save conflicts.
+- Interrupt a background runtime check with an open list draft. Check the draft before and
+  after retry, and confirm a household write cannot leave the phone while the check is failing.
+- Lose the reply after a person is added. Exact retry returns one person and one audit entry,
+  including after a database reopen. Exercise both Keep and the named removal confirmation.
+- Interrupt the Calendar module download on TV Chromium and phone WebKit. The shell still
+  offers navigation and a manual retry opens Agenda. Check that a failed Ambient image can
+  advance to a valid image using the photo regressions below.
+- Both phone device-management links must be fully visible on first opening More at 390×844.
+  Check inbound and outbound Home Assistant status separately. At 1366×768 beside a portrait
+  photo, the ordinary chore and event titles must fit their elements in both dimensions.
+
+These checks use isolated household fixtures. Physical phone and TV acceptance is recorded separately.
+
 ## Photo error recovery — D-106 refinement, local proof 2026-11-22
 
 - Reproduced the sticky fallback in release `6308040`: the changed-source unit regression failed

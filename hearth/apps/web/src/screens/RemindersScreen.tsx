@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import './RemindersScreen.css';
 
-import type { DemoScenario, HearthReminder } from '@hearth/shared';
+import type { DemoScenario, HearthReminder, UpdateReminderRequest } from '@hearth/shared';
+import { reminderDueTimeOnDate } from '../utils/reminderDueTime';
+import { HearthApiError } from '../api/core';
 
 import { Icon } from '../components/Icon';
 import { ScreenHeader } from '../components/ScreenHeader';
@@ -58,6 +60,10 @@ export function RemindersScreen({
   const openCount = overview.lists.reduce((total, list) => total + list.incompleteCount, 0);
   const commandError =
     createReminder.error ?? updateReminder.error ?? completion.error ?? deleteReminder.error;
+  const editConflict =
+    commandError instanceof HearthApiError &&
+    commandError === updateReminder.error &&
+    commandError.payload.error.code === 'CONFLICT';
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -167,13 +173,17 @@ export function RemindersScreen({
             className="text-action"
             type="button"
             onClick={() => {
+              if (editConflict) {
+                updateReminder.reset();
+                return;
+              }
               const failed = [createReminder, updateReminder, completion, deleteReminder].find(
                 (command) => command.isError,
               );
               failed?.retryCommand();
             }}
           >
-            Try again
+            {editConflict ? 'Dismiss' : 'Try again'}
           </button>
         </StatusBanner>
       )}
@@ -219,8 +229,20 @@ export function RemindersScreen({
                             : reminderFocusId(nextReminderId)
                         }
                         onDelete={() => deleteReminder.mutate(reminder.id)}
-                        onSave={(details) =>
-                          updateReminder.mutate({ reminderId: reminder.id, ...details })
+                        onSave={(details, onSuccess) =>
+                          updateReminder.mutate(
+                            { reminderId: reminder.id, ...details },
+                            {
+                              onSuccess,
+                              onError: (error) => {
+                                if (
+                                  error instanceof HearthApiError &&
+                                  error.payload.error.code === 'CONFLICT'
+                                )
+                                  void query.refetch();
+                              },
+                            },
+                          )
                         }
                         onToggle={() =>
                           completion.mutate({
@@ -266,17 +288,24 @@ function ReminderRow({
   timezone: string;
   busy: boolean;
   onToggle: () => void;
-  onSave: (details: { title: string; dueLocalDate: string | null }) => void;
+  onSave: (details: Omit<UpdateReminderRequest, 'requestId'>, onSuccess: () => void) => void;
   onDelete: () => void;
   previousFocusId: string;
   nextFocusId: string;
 }) {
-  const [editing, setEditing] = useState(false);
+  const [original, setOriginal] = useState<NonNullable<
+    UpdateReminderRequest['expectedDetails']
+  > | null>(null);
+  const editing = original !== null;
+  const [dateError, setDateError] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [title, setTitle] = useState(reminder.title);
   const [dueLocalDate, setDueLocalDate] = useState(reminder.dueLocalDate ?? '');
   const editTitleRef = useRef<HTMLInputElement>(null);
   const removeButtonRef = useRef<HTMLButtonElement>(null);
+  useUnsavedChanges(
+    editing && (title !== original.title || dueLocalDate !== (original.dueLocalDate ?? '')),
+  );
 
   useEffect(() => {
     if (editing) editTitleRef.current?.focus();
@@ -290,12 +319,30 @@ function ReminderRow({
         onSubmit={(event) => {
           event.preventDefault();
           if (title.trim().length === 0) return;
-          onSave({ title: title.trim(), dueLocalDate: dueLocalDate || null });
-          setEditing(false);
+          const date = dueLocalDate || null;
+          let dueAt = date === null ? null : original.dueAt;
+          if (date !== null && dueAt !== null && date !== original.dueLocalDate) {
+            dueAt = reminderDueTimeOnDate(dueAt, date, timezone);
+            if (dueAt === null) {
+              setDateError(true);
+              return;
+            }
+          }
+          onSave(
+            {
+              title: title.trim(),
+              dueLocalDate: date,
+              dueAt,
+              hasDueTime: dueAt !== null,
+              expectedDetails: original,
+            },
+            () => setOriginal(null),
+          );
         }}
       >
         <input
           aria-label="Reminder title"
+          disabled={busy}
           className="focusable"
           data-focus-id={`${reminderFocusId(reminder.id)}-edit-title`}
           data-focus-left="nav-reminders"
@@ -309,13 +356,17 @@ function ReminderRow({
         />
         <input
           aria-label="Due date"
+          disabled={busy}
           className="focusable"
           data-focus-id={`${reminderFocusId(reminder.id)}-edit-date`}
           data-focus-left={`${reminderFocusId(reminder.id)}-edit-title`}
           data-focus-right={`${reminderFocusId(reminder.id)}-edit-save`}
           data-focus-up={previousFocusId}
           data-focus-down={nextFocusId}
-          onChange={(event) => setDueLocalDate(event.target.value)}
+          onChange={(event) => {
+            setDueLocalDate(event.target.value);
+            setDateError(false);
+          }}
           type="date"
           value={dueLocalDate}
         />
@@ -339,12 +390,16 @@ function ReminderRow({
             data-focus-right={`${reminderFocusId(reminder.id)}-edit-cancel`}
             data-focus-up={previousFocusId}
             data-focus-down={nextFocusId}
-            onClick={() => setEditing(false)}
+            disabled={busy}
+            onClick={() => setOriginal(null)}
             type="button"
           >
             Cancel
           </button>
         </div>
+        {dateError ? (
+          <p role="alert">The clock skips this time on that date. Choose another date.</p>
+        ) : null}
       </form>
     );
   }
@@ -410,7 +465,13 @@ function ReminderRow({
               data-focus-right={`${reminderFocusId(reminder.id)}-delete`}
               data-focus-up={previousFocusId}
               data-focus-down={nextFocusId}
-              onClick={() => setEditing(true)}
+              onClick={() => {
+                const { title, dueLocalDate, dueAt, hasDueTime } = reminder;
+                setOriginal({ title, dueLocalDate, dueAt, hasDueTime });
+                setTitle(title);
+                setDueLocalDate(dueLocalDate ?? '');
+                setDateError(false);
+              }}
               type="button"
             >
               Edit

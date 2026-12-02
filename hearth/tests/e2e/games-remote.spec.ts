@@ -1,13 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+test.use({ userAgent: 'Mozilla/5.0 Android HearthTV/0.1.0' });
+
 test('remote-only More to Games finds a group and Back restores Games in the menu', async ({
   page,
   request,
 }) => {
-  await request.post('http://127.0.0.1:4310/api/v1/demo/reset');
+  expect((await request.post('/api/v1/demo/reset')).ok()).toBe(true);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/more');
   await expect(page.locator('[data-focus-id="more-reminders"]')).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Phones & screens', exact: true })).toHaveCount(0);
   for (let index = 0; index < 5; index++) await page.keyboard.press('ArrowDown');
   await expect(page.locator('[data-focus-id="more-games"]')).toBeFocused();
   await page.keyboard.press('Enter');

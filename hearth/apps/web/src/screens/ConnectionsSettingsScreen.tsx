@@ -133,28 +133,33 @@ export function ConnectionsSettingsScreen() {
             label="Home Assistant"
             to="/admin/connections/home-assistant"
             description={
-              homeAssistant.data != null
-                ? `${homeAssistant.data.label} · ${homeAssistant.data.message}`
-                : bridge.data != null
-                  ? 'Approved Home Assistant access to Hearth.'
-                  : 'Install the Hearth integration, then approve six letters. No MQTT needed.'
+              <>
+                <span>
+                  Home Assistant controls Hearth ·{' '}
+                  {bridge.isError
+                    ? 'Check access'
+                    : bridge.isPending
+                      ? 'Checking…'
+                      : bridge.data
+                        ? 'Access enabled'
+                        : 'Set up'}
+                </span>
+                <br />
+                <span>
+                  Hearth runs home actions ·{' '}
+                  {!modules.home
+                    ? 'Module off'
+                    : homeAssistant.isError || homeAssistant.data?.status === 'needs-attention'
+                      ? 'Check connection'
+                      : homeAssistant.isPending
+                        ? 'Checking…'
+                        : homeAssistant.data
+                          ? 'Connected'
+                          : 'Set up'}
+                </span>
+              </>
             }
             data-focus-id="connection-home-assistant"
-            status={
-              <Badge
-                text={
-                  homeAssistant.data != null
-                    ? 'Connected'
-                    : bridge.data != null
-                      ? 'Access enabled'
-                      : bridge.isPending
-                        ? 'Checking access…'
-                        : bridge.isError
-                          ? 'Check access'
-                          : 'Set up'
-                }
-              />
-            }
           />
           {modules.weather ? (
             <SettingsMenuLink

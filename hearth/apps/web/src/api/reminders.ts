@@ -5,6 +5,7 @@ import {
   type ReminderCommandResult,
   type ReminderDeletionResult,
   type ReminderOverview,
+  type UpdateReminderRequest,
 } from '@hearth/shared';
 
 import { demoAdminHeaders, householdApiBase, request } from './core';
@@ -38,13 +39,13 @@ export const remindersApi = {
     }),
   update: (
     reminderId: string,
-    details: ReminderDetails,
+    details: Omit<UpdateReminderRequest, 'requestId'>,
     requestId: string,
   ): Promise<ReminderCommandResult> =>
     request(`${householdApiBase()}/reminders/${reminderId}`, ReminderCommandResultSchema, {
       method: 'PUT',
       headers: demoAdminHeaders,
-      body: JSON.stringify(detailsBody(details, requestId)),
+      body: JSON.stringify({ ...details, requestId }),
     }),
   setCompletion: (
     reminderId: string,

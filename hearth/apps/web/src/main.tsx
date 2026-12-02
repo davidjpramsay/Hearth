@@ -12,8 +12,10 @@ import { initializeAppearance } from './appearance/appearance';
 import { App } from './App';
 import { HearthRuntimeBootstrap } from './runtime/HearthRuntime';
 import { ModulesProvider } from './modules/ModulesProvider';
+import { observeRouteAssetFailures } from './runtime/routeAssets';
 
 initializeAppearance();
+observeRouteAssetFailures();
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { UpdateReminderRequest } from '@hearth/shared';
 import { useCommandMutation } from './useCommandMutation';
 
 import { queryKeys } from '../api/queryKeys';
@@ -35,9 +36,9 @@ export function useCreateReminder() {
 export function useUpdateReminder() {
   return useReminderMutation(
     (
-      input: { reminderId: string; title: string; dueLocalDate: string | null },
+      { reminderId, ...details }: Omit<UpdateReminderRequest, 'requestId'> & { reminderId: string },
       requestId: string,
-    ) => remindersApi.update(input.reminderId, input, requestId),
+    ) => remindersApi.update(reminderId, details, requestId),
   );
 }
 
