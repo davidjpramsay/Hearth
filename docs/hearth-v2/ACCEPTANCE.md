@@ -15,7 +15,8 @@
   Check inbound and outbound Home Assistant status separately. At 1366×768 beside a portrait
   photo, the ordinary chore and event titles must fit their elements in both dimensions.
   Move Right and Left between the first chore and event. The visible focus outline must
-  stay below each section heading.
+  stay below each section heading. At 1200×620 both the heading and the full overflow count
+  must fit on one line even beside a portrait photo.
 
 These checks use isolated household fixtures. Physical phone and TV acceptance is recorded separately.
 

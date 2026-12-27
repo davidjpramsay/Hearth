@@ -60,6 +60,10 @@
     height: 44px;
     min-height: 44px;
     padding-inline: 6px;
+    align-items: center;
+  }
+  .today-screen .today-section-more {
+    white-space: nowrap;
   }
   /* The heading and its first row share an edge. Keep remote focus inside both. */
   .today-screen .today-section .focusable:focus-visible {
@@ -276,6 +280,19 @@
   }
   .today-screen .today-dashboard[data-summary-count='0'].today-dashboard--photo-portrait {
     grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* A portrait photo leaves as little as 320px per column on compact TVs. */
+@media (min-width: 1200px) and (max-width: 1365px) {
+  .today-screen .today-dashboard--photo-portrait .section-heading h2 {
+    font-size: 28px;
+  }
+  .today-screen .today-dashboard--photo-portrait .today-section-more {
+    padding-inline: 4px;
+  }
+  .today-screen .today-dashboard--photo-portrait .today-section-more svg {
+    display: none;
   }
 }
 

@@ -46,6 +46,15 @@ export async function expectTodayGeometry(page: Page, television = true) {
       }
     }
     if (tv) {
+      for (const heading of dashboard.querySelectorAll('.today-section .section-heading')) {
+        if (
+          heading.scrollWidth > heading.clientWidth + 1 ||
+          heading.scrollHeight > heading.clientHeight + 1
+        )
+          issues.push(
+            `Section heading spills into the first row or next column: ${heading.textContent}`,
+          );
+      }
       for (const row of dashboard.querySelectorAll('.event-row, .chore-row')) {
         const bounds = row.getBoundingClientRect();
         for (const part of row.querySelectorAll(
