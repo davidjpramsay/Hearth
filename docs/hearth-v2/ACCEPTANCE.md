@@ -14,6 +14,8 @@
 - Both phone device-management links must be fully visible on first opening More at 390×844.
   Check inbound and outbound Home Assistant status separately. At 1366×768 beside a portrait
   photo, the ordinary chore and event titles must fit their elements in both dimensions.
+  Move Right and Left between the first chore and event. The visible focus outline must
+  stay below each section heading.
 
 These checks use isolated household fixtures. Physical phone and TV acceptance is recorded separately.
 

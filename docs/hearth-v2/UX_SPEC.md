@@ -400,6 +400,8 @@ like text. On phones,
 keep natural document flow rather than pinning a card over the bottom navigation or photos.
 Filled Today summary/photo cards keep their allocated geometry under television focus; retain the
 visible outline and halo, without scaling or lifting the whole card beyond its track.
+On TV, the chore and event rows and their overflow links use an inset focus outline so the first
+row never obscures its heading.
 With neither core module, the optional content takes the whole dashboard rather than preserving an
 empty upper row. The Today photo contract carries source dimensions when available. The image fits
 its allocated width **and remaining height**, preserves its intrinsic ratio and has no persistent

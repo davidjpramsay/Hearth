@@ -42,5 +42,24 @@ test('TV Today shows ordinary titles in full beside a portrait photo', async ({
     await expect(text).toHaveText(title);
     expect(await fits(text)).toBe(true);
   }
-  await expect(page.getByRole('button', { name: 'Complete Pack school bag' })).toBeVisible();
+  const chore = page.getByRole('button', { name: 'Complete Pack school bag' });
+  await expect(chore).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expectFocusBelowHeading(page.getByRole('button', { name: /School drop-off/ }));
+  await page.keyboard.press('ArrowLeft');
+  await expectFocusBelowHeading(chore);
 });
+
+async function expectFocusBelowHeading(row: Locator) {
+  await expect(row).toBeVisible();
+  await expect(row).toBeFocused();
+  await expect(row).toHaveCSS('outline-style', 'solid');
+  const clearance = await row.evaluate((element) => {
+    const heading = element.closest('.today-section')?.querySelector('.section-heading');
+    if (!heading) throw new Error('Missing Today section heading');
+    const style = getComputedStyle(element);
+    const outset = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    return element.getBoundingClientRect().top - outset - heading.getBoundingClientRect().bottom;
+  });
+  expect(clearance, 'The focus outline must clear the section heading').toBeGreaterThanOrEqual(0);
+}

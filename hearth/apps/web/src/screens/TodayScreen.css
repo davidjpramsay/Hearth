@@ -61,6 +61,12 @@
     min-height: 44px;
     padding-inline: 6px;
   }
+  /* The heading and its first row share an edge. Keep remote focus inside both. */
+  .today-screen .today-section .focusable:focus-visible {
+    outline-offset: -3px;
+    box-shadow: var(--shadow-focus);
+    transform: none;
+  }
   .today-screen .event-list,
   .today-screen .chore-list {
     gap: 9px;
