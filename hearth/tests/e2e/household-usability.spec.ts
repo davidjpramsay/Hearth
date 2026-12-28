@@ -15,6 +15,30 @@ test.use({
   isMobile: true,
   hasTouch: true,
 });
+test('phone keeps photo approval separate, rejects expired codes and clears a cancelled draft', async ({
+  page,
+}) => {
+  await page.goto('/admin/photos');
+  const panel = page.getByRole('button', { name: 'iPhone Favourites' });
+  await expect(panel).toHaveAttribute('aria-expanded', 'false');
+  await panel.tap();
+  const code = page.getByLabel('Six letters from Hearth Companion');
+  const approve = page.getByRole('button', { name: 'Approve iPhone' });
+  await code.fill('abc def');
+  await expect(code).toHaveValue('ABCDEF');
+  await expect(approve).toBeDisabled();
+  await page.getByLabel('iPhone name').fill('My phone');
+  await approve.tap();
+  await expect(page.getByRole('alert')).toContainText('Check the six letters');
+  await expect(approve).toBeEnabled();
+  await panel.tap();
+  await panel.tap();
+  await expect(code).toHaveValue('');
+  await expect(page.getByLabel('iPhone name')).toHaveValue('');
+  await expect(approve).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Choose photos' })).toBeEnabled();
+});
+
 test('phone keeps navigation and recovers an interrupted Calendar download', async ({ page }) => {
   await checkCalendarRetry(page);
 });

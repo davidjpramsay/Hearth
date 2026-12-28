@@ -265,6 +265,7 @@ export class SynologyFolderPhotoSourceProvider implements PhotoSourceProvider {
       )
       .get(householdId, contentHash) as { id: string } | undefined;
     if (existing !== undefined) {
+      this.database.transaction(() => this.linkPhoto(existing.id, input.companionShare, true))();
       const snapshot = this.snapshot(householdId);
       const photo = snapshot.curation.find((asset) => asset.id === existing.id);
       return photo === undefined ? null : { snapshot, photo, duplicate: true };
@@ -343,6 +344,7 @@ export class SynologyFolderPhotoSourceProvider implements PhotoSourceProvider {
             uploadedAt,
             input.actorId,
           );
+        this.linkPhoto(assetId, input.companionShare, false);
         this.database
           .prepare(
             `UPDATE photo_sources
@@ -367,6 +369,31 @@ export class SynologyFolderPhotoSourceProvider implements PhotoSourceProvider {
     }
   }
 
+  // Once an adult explicitly uploads or overrides visibility, a phone can no
+  // longer hide or restore that asset. Folder imports never enter this path.
+  private linkPhoto(assetId: string, request: string | undefined, existing: boolean) {
+    if (
+      existing &&
+      !this.database
+        .prepare('SELECT 1 FROM photo_companion_shares WHERE asset_id = ? LIMIT 1')
+        .get(assetId)
+    )
+      return;
+    if (request) {
+      const inserted = this.database
+        .prepare(
+          'INSERT OR IGNORE INTO photo_companion_shares (upload_request, asset_id) VALUES (?, ?)',
+        )
+        .run(request, assetId);
+      if (!inserted.changes) return;
+    } else {
+      if (!existing) return;
+      this.database.prepare('DELETE FROM photo_companion_shares WHERE asset_id = ?').run(assetId);
+    }
+    if (existing)
+      this.database.prepare('UPDATE photo_assets SET hidden = 0 WHERE id = ?').run(assetId);
+  }
+
   async curatePhoto(
     householdId: string,
     assetId: string,
@@ -386,7 +413,12 @@ export class SynologyFolderPhotoSourceProvider implements PhotoSourceProvider {
       action === 'favourite' || action === 'unfavourite'
         ? 'UPDATE photo_assets SET favourite = ? WHERE id = ?'
         : 'UPDATE photo_assets SET hidden = ? WHERE id = ?';
-    this.database.prepare(statement).run(value, assetId);
+    this.database.transaction(() => {
+      if (action === 'hide' || action === 'unhide') {
+        this.database.prepare('DELETE FROM photo_companion_shares WHERE asset_id = ?').run(assetId);
+      }
+      this.database.prepare(statement).run(value, assetId);
+    })();
     return this.snapshot(householdId);
   }
 
@@ -450,15 +482,18 @@ export class SynologyFolderPhotoSourceProvider implements PhotoSourceProvider {
     householdId: string,
     assetId: string,
     variant: PhotoDerivativeVariant,
+    includeHidden = false,
   ): Promise<PhotoDerivativeAsset | null> {
     const row = this.database
       .prepare(
         `SELECT a.derivative_key, a.thumbnail_key
          FROM photo_assets a
          JOIN photo_sources s ON s.id = a.source_id
-         WHERE s.household_id = ? AND a.id = ? AND a.asset_status = 'ready'`,
+         WHERE s.household_id = ? AND a.id = ? AND a.asset_status = 'ready'
+           AND (a.hidden = 0 OR ? = 1)`,
       )
-      .get(householdId, assetId) as { derivative_key: string; thumbnail_key: string } | undefined;
+      .get(householdId, assetId, includeHidden ? 1 : 0) as
+      { derivative_key: string; thumbnail_key: string } | undefined;
     if (row === undefined) return null;
     const key = variant === 'display' ? row.derivative_key : row.thumbnail_key;
     if (!DERIVATIVE_KEY_PATTERN.test(key)) return null;

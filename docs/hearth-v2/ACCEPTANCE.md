@@ -1,5 +1,64 @@
 # Hearth v2 acceptance and definition of done
 
+## iPhone Favourites (D-140)
+
+[Setup and Xcode commands](../../hearth/apps/ios/README.md) · [Photo contract](PHOTO_COMPANION_CONTRACT.md)
+
+### Local evidence, 28 December 2026
+
+- XcodeBuildMCP `build_run_sim` and `test_sim` for `HearthCompanion` on a disposable iPhone 17,
+  iOS 26.5, with `-parallel-testing-enabled NO -jobs 3`. All 19 tests passed. This includes
+  independent consent, selection, visibility after a lost reply, interruption, bounded background
+  work, access loss, private storage, the shared wire fixture and an isolated clipboard test.
+- XcodeGen `xcodegen generate`, `plutil -lint HearthCompanion/Info.plist HearthCompanion.xcodeproj/project.pbxproj`,
+  strict Swift format lint (four spaces, 110 columns) and the documented unsigned Release build
+  passed. Verified the Release binary and plist exclude sample scenarios, EventKit and Reminders
+  permission. Xcode skipped optional App Intents metadata for this target.
+- In `hearth/`, `pnpm verify:code && pnpm verify:ci` passed. Shared/core/server/web unit counts
+  were 119/71/130/490, with 335 server integrations, 34 migration checks, deployment scaffold,
+  production builds, clean private first boot and five CI policy checks. Registration covered
+  1,518 browser tests. Only the affected browser suites below were executed.
+- In `hearth/`, the following command passed all 119 tests including phone WebKit, TV keyboard
+  navigation, photo rotation, accessibility, module state and shared-screen access isolation.
+
+```sh
+pnpm test:e2e:built photo-companion.spec.ts photo-admin-management.spec.ts photos.spec.ts \
+  today-photo-rotation.spec.ts screen-admin-isolation.spec.ts modules.spec.ts \
+  household-usability.spec.ts device-connection.spec.ts phone-codes.spec.ts \
+  phone-navigation.spec.ts native-tv-viewport.spec.ts accessibility.spec.ts --max-failures=4
+```
+
+### Simulator and paired browser exercise
+
+A disposable HTTPS test home used the private Fastify API, SQLite, managed photo storage and
+a browser with a paired screen identity at 1920 × 1080. A separate adult browser approved
+the simulator. System Photos and PhotoKit used only sample pictures. No private household
+accounts, Apple libraries or hardware were involved.
+
+1. Approve and grant access with an existing heart. Start sharing. Confirm zero photos on
+   the already-open TV page. The old favourite is available only in the picker.
+2. Heart a different picture in Photos and reopen the app. Confirm one new visible asset.
+   The first picture filled a 1024 × 680 tile and opened in the TV’s full-screen viewer.
+3. Remove the heart and reopen the app. The screen immediately followed the server event,
+   closed ambient mode and showed the empty state. One hidden asset remained in Manage photos.
+   Restore the heart. The gallery showed one picture again without reloading or creating a
+   duplicate. Right on the remote focused the restored tile. Verified the empty to populated
+   transitions at 390 and 1920 pixels after fixing the missing collage measurement.
+4. Choose and confirm the earlier favourite. The gallery changed from one to two pictures.
+   Reopening preserved consent and the count. Revoking in the adult browser produced a
+   rejected session on the next check and returned the app to connection setup. Both copies
+   remained. Separate integration tests cover two grants sharing a master, manual overrides,
+   revocation, module disablement and old thumbnail URLs.
+
+### Physical acceptance remains open
+
+With release and installation approval, test signed installs on two iPhones using one
+non-sensitive test picture per phone. Confirm older favourites remain private, screen and
+ambient updates, unheart and re-heart, pause, iCloud-only images, independent disconnect
+and an actual iOS-scheduled check while charging. Record counts and outcomes only. Verify
+on the household TV separately. No deployment, signing, real-device or background delivery
+claim follows from the local checks.
+
 ## Household reliability and usability checks
 
 - In phone WebKit, open a timed reminder, rename it and read back its due time. A second

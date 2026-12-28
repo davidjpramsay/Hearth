@@ -212,6 +212,12 @@ describe('SynologyFolderPhotoSourceProvider', () => {
     expect(hidden?.curation[0]).toMatchObject({ favourite: false, hidden: true });
     expect(
       await fixture.provider.getDerivative('household_photo_test', photo.id, 'thumbnail'),
+    ).toBeNull();
+    expect(
+      await fixture.provider.getDerivative('household_photo_test', photo.id, 'display'),
+    ).toBeNull();
+    expect(
+      await fixture.provider.getDerivative('household_photo_test', photo.id, 'thumbnail', true),
     ).not.toBeNull();
 
     const rescanned = await fixture.provider.refreshApprovedPhotos('household_photo_test');

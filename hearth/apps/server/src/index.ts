@@ -69,6 +69,7 @@ import { HomeAssistantBridgeService } from './home-assistant-bridge.js';
 import { HomeAssistantPairingService } from './home-assistant-pairings.js';
 import { ModulesService } from './modules-repository.js';
 import { PhotoService } from './photo-repository.js';
+import { PhotoCompanions } from './photo-companions.js';
 import { SqlitePlanningRepository } from './planning-repository.js';
 import { PocketMoneyService } from './pocket-money-repository.js';
 import { ReminderService } from './reminder-repository.js';
@@ -327,6 +328,15 @@ const homeAssistantPairings = new HomeAssistantPairingService(homeAssistantBridg
 });
 
 const server = buildServer({
+  ...(phoneConnections
+    ? {
+        photoCompanions: new PhotoCompanions(adminRepository, {
+          database,
+          now: () => clock.now(),
+          assertApproval: (ref) => phoneConnections.assertApprovalReference(ref),
+        }),
+      }
+    : {}),
   fitness: new FitnessService(database, () => clock.now()),
   fitnessLibrary:
     databasePath === ':memory:'

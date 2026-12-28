@@ -44,6 +44,19 @@ import { DemoNbaProvider, EspnNbaProvider } from './integrations/nba-provider.js
 import { EspnNbaMedia, NoNbaMedia, type NbaMediaProvider } from './integrations/nba-media.js';
 import { HomeAssistantBridgeService } from './home-assistant-bridge.js';
 import { HomeAssistantPairingService } from './home-assistant-pairings.js';
+import { PhotoCompanions } from './photo-companions.js';
+import {
+  PhotoCompanionApprovalSchema,
+  PhotoCompanionCommandSchema,
+  PhotoCompanionDeviceSchema,
+  PhotoCompanionDevicesSchema,
+  PhotoCompanionDisconnectedSchema,
+  PhotoCompanionPairingSchema,
+  PhotoCompanionSessionSchema,
+  PhotoCompanionUploadSchema,
+  PhotoVisibilitySchema,
+  PhotoVisibilityReceiptSchema,
+} from '@hearth/shared';
 import { ModuleRequestLeases, ModulesService, moduleForApiRoute } from './modules-repository.js';
 import {
   ModuleIdSchema,
@@ -408,6 +421,7 @@ export interface BuildServerOptions {
   planningRepository?: PlanningRepository;
   homeRepository?: HomeRepository;
   photoRepository?: PhotoRepository;
+  photoCompanions?: PhotoCompanions;
   pocketMoneyRepository?: PocketMoneyRepository;
   reminderRepository?: ReminderRepository;
   calendarConnectionRepository?: CalendarConnectionRepository;
@@ -441,6 +455,7 @@ export interface BuildServerOptions {
 export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   const browserAccess = new BrowserAccess();
   const browserRequests = new WeakMap<FastifyRequest, ReturnType<BrowserAccess['begin']>>();
+  const adultReads = new WeakSet<FastifyRequest>();
   const runtime =
     options.runtime ??
     (options.demoMode === false
@@ -622,6 +637,61 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
           throw new RepositoryError('FORBIDDEN', 'Connect an adult phone first.');
       },
     });
+  const photoCompanions =
+    options.photoCompanions ??
+    new PhotoCompanions(adminRepository, {
+      now: () => runtime.clock.now(),
+      assertApproval: (ref) => {
+        if (options.phoneConnections) options.phoneConnections.assertApprovalReference(ref);
+        else if (isPrivateMode(options))
+          throw new RepositoryError('FORBIDDEN', 'Connect an adult phone first.');
+      },
+    });
+  const photoHome = () => {
+    const home =
+      typeof runtime.householdId === 'function' ? runtime.householdId() : runtime.householdId;
+    if (!home || (isPrivateMode(options) && !options.phoneConnections))
+      throw new RepositoryError('FORBIDDEN', 'Set up Hearth with an adult phone first.');
+    return home;
+  };
+  const photoSecret = (request: FastifyRequest) => {
+    const { authorization, cookie, origin } = request.headers;
+    assertControllerRequest(request.headers);
+    if (
+      cookie !== undefined ||
+      origin !== undefined ||
+      typeof authorization !== 'string' ||
+      !/^HearthPhoto hp_[A-Za-z0-9_-]{43}$/.test(authorization)
+    )
+      throw new RepositoryError('UNAUTHENTICATED', 'Connect this iPhone in Manage photos.');
+    return authorization.slice('HearthPhoto '.length);
+  };
+  const nativePhotoRoutes = new Set([
+    '/api/v1/photo-companion/pairings',
+    '/api/v1/photo-companion/session',
+    '/api/v1/photo-companion/uploads',
+    '/api/v1/photo-companion/disconnect',
+    '/api/v1/photo-companion/visibility',
+  ]);
+  // Reject mixed credentials and authorize image bodies before Fastify buffers them.
+  server.addHook('onRequest', async (request, reply) => {
+    const route = request.routeOptions.url ?? '';
+    const native = nativePhotoRoutes.has(route);
+    if (!native && !/^\s*HearthPhoto(?:\s|$)/i.test(request.headers.authorization ?? '')) return;
+    reply.header('Cache-Control', 'private, no-store');
+    await run(reply, async () => {
+      if (!native) throw new RepositoryError('FORBIDDEN', 'Only iPhone photo sharing is allowed.');
+      const secret = photoSecret(request);
+      const home = photoHome();
+      if (route === '/api/v1/photo-companion/uploads') {
+        photoCompanions.authenticate(home, secret);
+        modules.assertEnabled(home, 'photos');
+        if (request.headers['content-type'] !== 'image/jpeg')
+          throw new RepositoryError('VALIDATION_ERROR', 'Send one JPEG photo.');
+      }
+    });
+    if (reply.sent) return reply;
+  });
   const machinePairingRoutes = new Set([
     '/api/v1/home-assistant/pairing-requests',
     '/api/v1/home-assistant/pairing-requests/:id/exchanges',
@@ -754,12 +824,13 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
     const params = HouseholdParamsSchema.safeParse(request.params);
     if (!params.success) return;
     return run(reply, async () => {
-      await authorizePrivateHouseholdRead(
+      const role = await authorizePrivateHouseholdRead(
         request.headers,
         params.data.householdId,
         options,
         adminRepository,
       );
+      if (role === 'administrator') adultReads.add(request);
     });
   });
 
@@ -778,10 +849,13 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
     const automation = automationRoutes.has(route)
       ? homeAssistantBridge.authenticate(automationSecret(request)).householdId
       : null;
-    const id = household ?? automation;
+    const id = household ?? automation ?? (nativePhotoRoutes.has(route) ? photoHome() : null);
     if (!id || route.endsWith('/events') || !route.startsWith('/api/v1/')) return;
     const write =
-      request.method === 'PUT' && /\/(modules\/:moduleId|game-modules\/:gameId)$/.test(route);
+      (request.method === 'PUT' && /\/(modules\/:moduleId|game-modules\/:gameId)$/.test(route)) ||
+      route === '/api/v1/photo-companion/disconnect' ||
+      route === '/api/v1/photo-companion/visibility' ||
+      route.endsWith('/photo-companions/:deviceId/revocations');
     const content =
       moduleForApiRoute(route) !== null ||
       automation !== null ||
@@ -3005,6 +3079,135 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
     });
   });
 
+  // iPhone grants have no household read path. All authority is derived on the server.
+  server.post('/api/v1/photo-companion/pairings', { bodyLimit: 1024 }, async (request, reply) => {
+    const body = parse(PhotoCompanionCommandSchema, request.body, reply);
+    if (!body) return reply;
+    return run(reply, async () =>
+      PhotoCompanionPairingSchema.parse(
+        photoCompanions.start(photoHome(), photoSecret(request), body.requestId, request.ip),
+      ),
+    );
+  });
+  server.get('/api/v1/photo-companion/session', async (request, reply) =>
+    run(reply, async () =>
+      PhotoCompanionSessionSchema.parse(photoCompanions.session(photoHome(), photoSecret(request))),
+    ),
+  );
+  server.post(
+    '/api/v1/photo-companion/uploads',
+    { bodyLimit: MAX_MANAGED_PHOTO_BYTES },
+    async (request, reply) => {
+      const headers = parse(PhotoUploadHeadersSchema, request.headers, reply);
+      if (!headers) return reply;
+      return run(reply, async () => {
+        const home = photoHome();
+        const device = photoCompanions.authenticate(home, photoSecret(request));
+        const bytes = request.body;
+        if (!Buffer.isBuffer(bytes) || bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255)
+          throw new RepositoryError('VALIDATION_ERROR', 'Send one JPEG photo.');
+        const uploadId = photoCompanions.uploadRequest(device.id, headers['x-hearth-request-id']);
+        const result = await photoRepository.uploadPhoto(
+          home,
+          {
+            bytes,
+            mimeType: 'image/jpeg',
+            capturedAt: null,
+            companionShare: uploadId,
+          },
+          uploadId,
+          { type: 'member', id: device.memberId, source: 'companion' },
+        );
+        if (!result.replayed) realtime.publish(home, 'photos.changed', result.photo.id);
+        return PhotoCompanionUploadSchema.parse({
+          accepted: true,
+          duplicate: result.duplicate,
+          replayed: result.replayed,
+        });
+      });
+    },
+  );
+  server.post('/api/v1/photo-companion/visibility', { bodyLimit: 1024 }, async (request, reply) => {
+    const body = parse(PhotoVisibilitySchema, request.body, reply);
+    if (!body) return reply;
+    return run(reply, async () => {
+      const home = photoHome();
+      const asset = photoCompanions.setVisibility(home, photoSecret(request), body);
+      if (asset) realtime.publish(home, 'photos.changed', asset);
+      return PhotoVisibilityReceiptSchema.parse({ accepted: true });
+    });
+  });
+  server.post('/api/v1/photo-companion/disconnect', { bodyLimit: 1024 }, async (request, reply) => {
+    const body = parse(PhotoCompanionCommandSchema, request.body, reply);
+    if (!body) return reply;
+    return run(reply, async () => {
+      const home = photoHome();
+      return PhotoCompanionDisconnectedSchema.parse(
+        photoCompanions.stopSharing(home, photoSecret(request), body.requestId),
+      );
+    });
+  });
+
+  const photoApprover = async (request: FastifyRequest, home: string) => {
+    const actor = commandActor(request.headers, options, adminRepository);
+    assertControllerRequest(request.headers);
+    if (actor.type !== 'member' || actor.source !== 'companion')
+      throw new RepositoryError('FORBIDDEN', 'Use an adult phone to manage photo sharing.');
+    if (request.method !== 'GET')
+      options.phoneConnections?.assertOrigin(
+        request.headers.origin,
+        request.headers['sec-fetch-site'],
+      );
+    await adminRepository.getOverview(home, actor.id);
+    if (options.phoneConnections)
+      return options.phoneConnections.approvalReference(home, companionCredential(request.headers));
+    if (isPrivateMode(options))
+      throw new RepositoryError('FORBIDDEN', 'Connect an adult phone first.');
+    return { householdId: home, memberId: actor.id, connectionId: 'demo', sessionHash: 'demo' };
+  };
+  server.get('/api/v1/households/:householdId/photo-companions', async (request, reply) => {
+    const params = parse(HouseholdParamsSchema, request.params, reply);
+    if (!params) return reply;
+    reply.header('Cache-Control', 'private, no-store');
+    return run(reply, async () => {
+      await photoApprover(request, params.householdId);
+      return PhotoCompanionDevicesSchema.parse(photoCompanions.list(params.householdId));
+    });
+  });
+  server.post(
+    '/api/v1/households/:householdId/photo-companions/approvals',
+    async (request, reply) => {
+      const params = parse(HouseholdParamsSchema, request.params, reply);
+      const body = parse(PhotoCompanionApprovalSchema, request.body, reply);
+      if (!params || !body) return reply;
+      reply.header('Cache-Control', 'private, no-store');
+      return run(reply, async () => {
+        const ref = await photoApprover(request, params.householdId);
+        return PhotoCompanionDeviceSchema.parse(photoCompanions.approve(body, ref, request.ip));
+      });
+    },
+  );
+  server.post(
+    '/api/v1/households/:householdId/photo-companions/:deviceId/revocations',
+    async (request, reply) => {
+      const params = parse(DeviceParamsSchema, request.params, reply);
+      const body = parse(PhotoCompanionCommandSchema, request.body, reply);
+      if (!params || !body) return reply;
+      reply.header('Cache-Control', 'private, no-store');
+      return run(reply, async () => {
+        const actor = await photoApprover(request, params.householdId);
+        return PhotoCompanionDisconnectedSchema.parse(
+          photoCompanions.disconnect(
+            params.householdId,
+            params.deviceId,
+            actor.memberId,
+            body.requestId,
+          ),
+        );
+      });
+    },
+  );
+
   server.get('/api/v1/households/:householdId/photos', async (request, reply) => {
     const params = parse(HouseholdParamsSchema, request.params, reply);
     if (params === null) return reply;
@@ -3160,10 +3363,15 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
       const params = parse(PhotoAssetParamsSchema, request.params, reply);
       if (params === null) return reply;
       return run(reply, async () => {
+        // Shared screens must not reopen a hidden image using an old derivative URL.
+        const includeHidden =
+          params.variant === 'thumbnail' &&
+          (adultReads.has(request) || (demoMode && !isSharedScreenRequest(request.headers)));
         const asset = await photoRepository.getDerivative(
           params.householdId,
           params.assetId,
           params.variant,
+          includeHidden,
         );
         if (asset === null) {
           throw new RepositoryError('NOT_FOUND', 'That family photo could not be found.');
@@ -4087,6 +4295,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
       afternoonRoutine.reset();
       nbaGames.reset();
       homeAssistantPairings.reset();
+      photoCompanions.reset();
       homeAssistantBridge.reset();
       planningRepository.reset();
       repository.reset();
@@ -4197,7 +4406,7 @@ async function authorizePrivateHouseholdRead(
   householdId: string,
   options: BuildServerOptions,
   adminRepository: AdminRepository,
-): Promise<void> {
+): Promise<'administrator' | 'viewer'> {
   const deviceCredential = optionalDeviceCredential(headers);
   if (deviceCredential !== null) {
     const session = adminRepository.getTvDeviceSession(deviceCredential);
@@ -4207,7 +4416,7 @@ async function authorizePrivateHouseholdRead(
     if (!session.scopes.includes('household.read')) {
       throw new RepositoryError('FORBIDDEN', 'This television cannot view household information.');
     }
-    return;
+    return 'viewer';
   }
 
   const companionCredential = optionalCompanionCredential(headers);
@@ -4229,6 +4438,9 @@ async function authorizePrivateHouseholdRead(
   if (!member.capabilities.includes('household.view')) {
     throw new RepositoryError('FORBIDDEN', 'This household member cannot view Hearth.');
   }
+  return member.role === 'adult' && member.capabilities.includes('household.admin')
+    ? 'administrator'
+    : 'viewer';
 }
 
 async function hasPrivateHouseholdReadAccess(

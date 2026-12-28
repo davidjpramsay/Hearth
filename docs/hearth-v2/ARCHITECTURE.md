@@ -88,14 +88,24 @@ storage or scheduler. The shared client feedback renders a non-live heading ring
 or server refresh, and preserves provider errors, cached-read failures and offline banners. Existing
 read-only adapters, D-086 queue/backoff, query policy and current device/auth boundaries are unchanged.
 
+## Native iPhone Favourites (D-140)
+
+`apps/ios` is an optional SwiftUI client. PhotoKit is read on the phone. A persisted opt-in,
+device-local fingerprints and a small retry journal separate local selection from the HTTPS
+client. The same update path handles foreground reads, observed changes and discretionary
+background runs. [Photo companion v1](PHOTO_COMPANION_CONTRACT.md) grants no gallery reads,
+controller session, Home Assistant access or screen identity. It uses the existing managed
+photo store, content deduplication, realtime refresh, module checks and audit trail.
+The archived Apple Reminders project stays outside all active builds.
+
 ## Photo management and bounded uploads (D-122/D-124)
 
 The existing adult-only raw-image command keeps its typed response, actor validation, receipts,
 audit, private storage and imported-original protections. A shared 25 MiB byte constant and the
-advertised capability govern Fastify/provider/client limits. Only Nginx's exact photo-upload route
-gets the matching body bound and 300-second upstream timeout; other API limits remain. Adult/controller
-access is checked before reading the image body and again before mutation; legacy mixed-cookie
-screen retirement is preserved. The same-origin
+advertised capability govern Fastify/provider/client limits. Only the two exact browser and native
+photo upload paths get the matching Nginx body bound and 300-second upstream timeout. Other API
+limits remain. The appropriate controller or photo grant is checked before buffering the image
+and again before mutation. Mixed-cookie screen retirement is preserved. The same-origin
 XHR adapter validates the same DTO/errors and reports upload bytes separately from preparation.
 A page-local external-store queue has at most two transfers, stable File/request IDs for retries,
 pause/resume and no new dispatch after unmount. No file bytes/queue go to persistent browser storage;

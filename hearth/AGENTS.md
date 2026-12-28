@@ -12,6 +12,7 @@ hearth/
     server/       TypeScript Fastify API and background jobs
     web/          React television and responsive companion interface
     tv/           Kotlin Android TV shell
+    ios/          Optional SwiftUI Hearth Companion for iPhone Favourites (D-140)
   archive/        Retired, build-excluded proofs; never import from active code
   packages/
     shared/       Schemas, API contracts and shared types
@@ -34,6 +35,7 @@ Do not add a second JavaScript application at the workspace root.
 - Vitest and Testing Library for TypeScript tests
 - Playwright for rendered interaction checks
 - Kotlin with a minimal Android TV shell; use Compose only for genuinely native surfaces
+- Swift 6, SwiftUI and PhotoKit for the optional iOS companion
 - Docker Compose for Synology deployment
 
 Avoid introducing Next.js, Electron, Supabase, Kubernetes, Redis, a message broker or microservices without a demonstrated requirement and a recorded decision.

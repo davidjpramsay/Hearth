@@ -1,5 +1,11 @@
 # Hearth v2 specifications
 
+## iPhone Favourites
+
+[Hearth Companion photo contract](PHOTO_COMPANION_CONTRACT.md) defines opt-in sharing, per-phone
+visibility and the limits on native access (D-140). See [device setup](../../hearth/apps/ios/README.md).
+Apple Reminders stays archived under D-078.
+
 ## Public sharing
 
 [Public release readiness](PUBLIC_RELEASE_READINESS.md) records the early-release boundary,

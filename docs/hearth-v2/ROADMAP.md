@@ -115,6 +115,13 @@ phone/iPad editors, draft conflict/unknown-outcome retry and existing auth/modul
 Source tests, hosted release, checked v34-to-v35 deployment and physical viewing remain separate.
 Do not change the existing HA weekday alarm as part of local implementation.
 
+## iPhone Favourites (D-140)
+
+The optional iOS companion and private HTTPS photo routes share the existing Photos module.
+Local and simulator checks are separate from release approval, signed iPhone installation,
+overnight background delivery and household TV confirmation. Verify each phone independently.
+The web upload flow remains available to every installation.
+
 ## Photo management and uploads (D-122)
 
 Verify compact/paged normal and selection grids, filters/retained selections, safe exact deletion,

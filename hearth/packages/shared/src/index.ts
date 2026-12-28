@@ -12,6 +12,7 @@ export * from './game-modules.js';
 export * from './nba.js';
 export * from './morning-routine.js';
 export * from './photo-uploads.js';
+export * from './photo-companions.js';
 export * from './fitness.js';
 
 export * from './fitness-library.js';

@@ -16,4 +16,7 @@ test-results/
 **/local.properties
 **/*.jks
 **/*.keystore
+**/xcuserdata/
+*.xcuserstate
+**/DerivedData/
 deploy/synology/runtime/

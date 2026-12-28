@@ -10,6 +10,7 @@ Hearth is a private family dashboard built for a wall-mounted Google TV and a ph
 - chores, routines and proportional pocket money
 - lists, meals, notices and daily verse
 - managed family photos and ambient display
+- optional [iPhone Favourites](apps/ios/README.md) with a separately signed iOS companion
 - three allowlisted Home Assistant actions
 - QR-approved adult phones, protected owner access and independent recovery
 - a minimal paired Android/Google TV shell

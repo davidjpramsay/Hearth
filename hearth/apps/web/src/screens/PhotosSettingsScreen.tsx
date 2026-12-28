@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { Link } from 'react-router-dom';
 
 import './PhotosSettingsScreen.css';
+import { PhotoCompanionsPanel } from './PhotoCompanionsPanel';
 
 import { createRequestId, getHearthRuntime } from '../api/core';
 import { photosApi as hearthApi } from '../api/photos';
@@ -213,7 +214,7 @@ export function PhotosSettingsScreen() {
         />
         <button
           className="admin-primary-action photo-upload-button focusable"
-          data-focus-down="photo-selection-toggle"
+          data-focus-down="photo-phones-toggle"
           data-focus-entry="true"
           data-focus-id="photo-upload-select"
           disabled={!data.upload.enabled}
@@ -253,10 +254,12 @@ export function PhotosSettingsScreen() {
             {sourceBadge(status)}
           </span>
         </article>
+        <PhotoCompanionsPanel />
         <details className="photo-folder-options" open={data.folderImport.status === 'unavailable'}>
           <summary
             className="focusable"
             data-focus-id="photo-folder-toggle"
+            data-focus-up="photo-phones-toggle"
             data-focus-right="photo-selection-toggle"
             data-focus-down="photo-selection-toggle"
           >
@@ -332,7 +335,7 @@ export function PhotosSettingsScreen() {
               className="photo-selection-toggle focusable"
               data-focus-down={firstCurationFocus}
               data-focus-id="photo-selection-toggle"
-              data-focus-up="photo-upload-select"
+              data-focus-up="photo-folder-toggle"
               data-focus-right="photo-filter-all"
               data-focus-left="photo-folder-toggle"
               onClick={() => {

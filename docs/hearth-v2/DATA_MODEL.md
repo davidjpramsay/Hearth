@@ -557,6 +557,19 @@ Migration `0015_synology_photo_index.sql` adds the source fingerprint and scan-s
 incremental refresh; the first adapter uses filesystem modification time as `capturedAt` after
 orientation correction rather than claiming EXIF capture-date fidelity.
 
+### iPhone Favourites (D-140)
+
+Migration 0041 adds `photo_companions` for independent, revocable grants. A grant binds a
+secret digest to the approving controller connection, session, household and member, with a
+label, approval receipt and revocation time. Pending codes exist only in process memory.
+
+`photo_companion_shares` records a device-scoped upload reference, managed asset, revision and
+visibility. At least one visible share keeps a shared asset visible. Out-of-order changes cannot
+undo a later decision. Removing the last heart hides the asset without deleting its master.
+Manual uploads of the same content and explicit adult hide or unhide clear automatic ownership.
+Deleting the asset cascades its shares. Disconnect freezes the last choice. Existing manual
+uploads and folder assets require no backfill. No Apple library identifier or album is stored.
+
 ### Managed photo upload
 
 D-122/D-124 change operational byte/queue limits only: up to 25 MiB per raw image, unchanged 120-million

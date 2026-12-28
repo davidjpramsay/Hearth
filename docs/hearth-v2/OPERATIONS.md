@@ -678,6 +678,20 @@ icon may be cached; its refresh needs physical verification. Do not delete/re-ad
 web app, clear Safari/site data or make a new phone connection merely to update artwork. Preserve
 the current browser path and session, and check the installed icon after ordinary release reload.
 
+### Optional iPhone Favourites (D-140)
+
+Use matching server, proxy and web versions with migration 0041, private HTTPS, the Photos
+module and an existing adult phone. Build and install the [signed iOS companion](../../hearth/apps/ios/README.md)
+on each participating phone. The web app added to the Home Screen remains the controller.
+Open **More → Manage photos → iPhone Favourites** there. Copy the address into the companion,
+approve its six letters with a phone name, then grant Photos access and start sharing locally.
+An adult can disconnect one photo source here without replacing a phone or screen.
+
+The app needs a route to the private server. For a delayed picture, reopen it, tap **Check now**
+and check the last successful time, Photos access and connectivity. To stop sharing immediately
+on the phone, tap **Pause sharing**. Manage existing copies in Hearth. Do not weaken TLS, expose
+a folder, add a provider login or change NAS networking to use this feature.
+
 ### Add Hearth to a new iPhone or iPad (D-121)
 
 1. With LAN/Tailscale access available, open the household's existing trusted private HTTPS Hearth

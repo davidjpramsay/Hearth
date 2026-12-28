@@ -308,10 +308,15 @@ can choose a portrait or landscape image in People, directly drag and pinch/scro
 replace it later or restore the member's original avatar. Hearth keeps only a bounded local
 derivative; it does not retain or expose the selected original file.
 
-Family-photo uploads are also distinct from Apple Photos or Synology Photos accounts. Hearth does
-not accept an Apple shared-album URL, browse a personal library or retain the client filename. The
-adult explicitly chooses the files to add and the managed collection is included in the private
-Hearth data backup boundary.
+Adults can add files directly or opt in to **iPhone Favourites** separately on each iPhone (D-140).
+A heart added in Apple Photos after starting sharing can put a still on the family screens.
+Earlier favourites remain private until selected and confirmed. Removing a heart hides that phone’s
+share at the next successful check. An independent share or manually added copy can remain visible.
+A manual hide or unhide in Hearth takes precedence. The original photo always stays untouched.
+
+The Hearth server never browses a personal library, accepts Apple shared-album links or stores the
+client filename. The optional iOS app performs its own local selection without Apple credentials.
+The managed collection remains inside the private Hearth data backup boundary.
 
 ### 8. Notices and household summary
 

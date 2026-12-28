@@ -416,6 +416,63 @@ test('the collage uses each photo once, fits both orientations and rotates calml
   expect(consoleProblems).toEqual([]);
 });
 
+for (const width of [390, 1920]) {
+  test(`live favourite changes fit the first picture and end empty ambient mode at ${width}px`, async ({
+    page,
+  }) => {
+    const response = await page.request.get('/api/v1/households/household_hearth_demo/photos');
+    expect(response.ok()).toBe(true);
+    const data = (await response.json()) as PhotoGallery;
+    const picture = data.photos.find((item) => item.orientation === 'landscape')!;
+    let included = false;
+    await page.route('**/api/v1/households/*/photos', (route) =>
+      route.fulfill({
+        json: {
+          ...data,
+          featuredPhotoId: included ? picture.id : null,
+          photos: included ? [picture] : [],
+          collection: { ...data.collection, photoCount: included ? 1 : 0 },
+        },
+      }),
+    );
+    const refresh = async (visible: boolean) => {
+      included = visible;
+      await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    };
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
+    await page.goto('/photos');
+    const empty = page.getByRole('heading', { name: 'No family photos selected' });
+    const tile = page.locator('.photos-hero');
+    const ambient = page.getByRole('dialog', { name: /Ambient family photo/ });
+    await expect(empty).toBeVisible();
+    const checkFit = async () => {
+      await expect(tile).toBeVisible();
+      await expect
+        .poll(async () => (await tile.boundingBox())?.width ?? 0)
+        .toBeGreaterThan(width * 0.4);
+      await expect(tile.locator('img')).toHaveJSProperty('complete', true);
+    };
+    await refresh(true);
+    await checkFit();
+    const start = page.getByRole('button', { name: 'Start ambient' });
+    await start.focus();
+    await page.keyboard.press('Enter');
+    await expect(ambient).toBeVisible();
+    await refresh(false);
+    await expect(empty).toBeVisible();
+    await expect(ambient).toHaveCount(0);
+    await expect(tile).toHaveCount(0);
+    if (width === 1920) await expect(page.locator('[data-focus-id="nav-photos"]')).toBeFocused();
+    await refresh(true);
+    await checkFit();
+    await expect(ambient).toHaveCount(0);
+    if (width === 1920) {
+      await page.keyboard.press('ArrowRight');
+      await expect(tile).toBeFocused();
+    }
+  });
+}
+
 test('a portrait-rich gallery uses tall rails and wide bands without cropping portrait files', async ({
   page,
 }) => {
@@ -797,7 +854,9 @@ test('@visual phone administration uploads and curates the private photo collect
   });
   await page.reload();
   await expect(page.getByRole('button', { name: 'Choose photos' })).toBeFocused();
-  // The compact toolbar adds an import disclosure and visibility filters to the keyboard path.
+  // Traverse both optional imports before the curation controls.
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('button', { name: 'iPhone Favourites' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.photo-folder-options > summary')).toBeFocused();
   await page.keyboard.press('ArrowDown');

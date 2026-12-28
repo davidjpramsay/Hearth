@@ -223,7 +223,7 @@ export function moduleForApiRoute(route: string): ModuleId | null {
   if (/^(lists?|list-items|assist\/list-items)(?:[/-]|$)/.test(suffix)) return 'lists';
   if (/^(meal-|saved-meal)/.test(suffix)) return 'meals';
   if (/^(home(?:\/|$)|home-assistant-connection)/.test(suffix)) return 'home';
-  if (/^photo/.test(suffix)) return 'photos';
+  if (/^photo/.test(suffix) || route.startsWith('/api/v1/photo-companion/')) return 'photos';
   if (/^games(?:\/|$)/.test(suffix)) return 'games';
   if (/^nba(?:\/|$)/.test(suffix)) return 'nba';
   if (/^fitness(?:\/|$)/.test(suffix)) return 'fitness';

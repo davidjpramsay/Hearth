@@ -63,6 +63,7 @@ export interface PhotoRepository {
     householdId: string,
     assetId: string,
     variant: PhotoDerivativeVariant,
+    includeHidden?: boolean,
   ): Promise<PhotoDerivativeAsset | null>;
   reset(): void;
   setScenario(scenario: DemoScenario): void;
@@ -279,7 +280,13 @@ export class PhotoService implements PhotoRepository {
     });
     const result = PhotoUploadResultSchema.parse({
       photo: uploaded.photo,
-      status: statusFromSnapshot(householdId, uploaded.snapshot),
+      // A native upload never consumes the curation grid. Keep its receipt bounded
+      // instead of storing a second copy of the whole gallery for every favourite.
+      status: statusFromSnapshot(
+        householdId,
+        uploaded.snapshot,
+        input.companionShare === undefined,
+      ),
       duplicate: uploaded.duplicate,
       audit,
       replayed: false,
@@ -403,8 +410,9 @@ export class PhotoService implements PhotoRepository {
     householdId: string,
     assetId: string,
     variant: PhotoDerivativeVariant,
+    includeHidden = false,
   ): Promise<PhotoDerivativeAsset | null> {
-    return this.provider.getDerivative(householdId, assetId, variant);
+    return this.provider.getDerivative(householdId, assetId, variant, includeHidden);
   }
 
   reset(): void {
@@ -645,12 +653,13 @@ export class PhotoService implements PhotoRepository {
 function statusFromSnapshot(
   householdId: string,
   snapshot: PhotoSourceSnapshot,
+  includeCuration = true,
 ): PhotoSourceIndexStatus {
   return PhotoSourceIndexStatusSchema.parse({
     householdId,
     collection: collectionFromSnapshot(snapshot, snapshot.photos.length, false),
     ...snapshot.index,
-    photos: snapshot.curation,
+    photos: includeCuration ? snapshot.curation : [],
   });
 }
 

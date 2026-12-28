@@ -708,8 +708,9 @@ The primary path is explicit adult upload from the phone companion. The server:
 
 One explicitly approved Synology directory may additionally be mounted read-only as an optional
 bulk-import source. It is never a prerequisite for phone uploads and must not be the Synology Photos
-library root. Hearth does not connect to Apple Photos, accept shared-album links or browse either
-provider account.
+library root. The Hearth server cannot browse Apple Photos or Synology Photos and does not
+accept shared-album links. [iPhone Favourites](PHOTO_COMPANION_CONTRACT.md) runs only on a
+consenting phone and sends a freshly rendered JPEG to the managed collection.
 
 Do not attempt facial recognition or ingest every personal photo folder in the first release.
 
@@ -743,9 +744,11 @@ There is no active Apple Reminders read path. Use the Home Assistant Companion a
 - presence only if the household explicitly enables it
 - notifications for adult-facing integration failures where useful
 
-Use the responsive Hearth web companion for detailed editing. A future native iPhone client should
-consume the same Hearth household API/business rules rather than creating a second domain
-implementation. Reusing the retired EventKit proof requires a new product and security decision.
+Use the responsive web companion for detailed editing. Optional Hearth Companion for iOS 17+
+handles only iPhone Favourites (D-140). No Apple ID, transfer subscription or Home Assistant
+installation is required for photo sharing. iOS schedules background processing. Opening the app
+checks for changes while enabled. See [setup and tests](../../hearth/apps/ios/README.md).
+Reusing the retired EventKit proof requires a new product and security decision.
 
 ## Failure reporting
 

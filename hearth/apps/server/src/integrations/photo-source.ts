@@ -54,6 +54,8 @@ export interface PhotoUploadInput {
   mimeType: string;
   capturedAt: string | null;
   actorId: string;
+  /** Server-scoped identifier, present only for a paired native upload. */
+  companionShare?: string;
 }
 
 export interface PhotoSourceUpload {
@@ -79,6 +81,7 @@ export interface PhotoSourceProvider {
     householdId: string,
     assetId: string,
     variant: PhotoDerivativeVariant,
+    includeHidden?: boolean,
   ): Promise<PhotoDerivativeAsset | null>;
   close(): Promise<void> | void;
   reset?(): void;

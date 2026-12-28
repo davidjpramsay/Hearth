@@ -628,6 +628,16 @@ the phone More hub.
 
 ### Photos
 
+Keep **iPhone Favourites** collapsed in **More → Manage photos**. Show the current private HTTPS
+address and accept six letters and a phone name on an adult controller. Allow disconnect per phone.
+The TV keeps its usual Photos controls and never sees this setup.
+
+On the iPhone, separate connection, Photos permission and **Start sharing new favourites**.
+Explain who sees the photos before sharing starts. Give older pictures their own thumbnail picker
+and confirmation. Show the last check, a count from this phone, **Check now** and **Pause sharing**.
+A revoked connection or reduced permission must never silently restart sharing. Explain that
+removing a heart hides that phone’s share on the next successful check. See D-140.
+
 D-106: Today, Photos and ambient start from a shuffled visible-photo order and give every photo
 a featured turn before repeating. Shuffle again at each completed cycle and avoid an immediate
 repeat at the boundary. Preloading does not consume a turn. Clock/metadata rerenders do not

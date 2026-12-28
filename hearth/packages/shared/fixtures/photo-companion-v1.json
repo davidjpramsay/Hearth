@@ -1,0 +1,40 @@
+{
+  "command": {
+    "requestId": "request_photo_fixture"
+  },
+  "pairing": {
+    "code": "ABCDEF",
+    "expiresAt": "2027-01-01T10:05:00.000Z"
+  },
+  "waiting": {
+    "state": "waiting"
+  },
+  "connected": {
+    "state": "connected"
+  },
+  "accepted": {
+    "accepted": true,
+    "duplicate": false,
+    "replayed": false
+  },
+  "duplicate": {
+    "accepted": true,
+    "duplicate": true,
+    "replayed": false
+  },
+  "replayed": {
+    "accepted": true,
+    "duplicate": false,
+    "replayed": true
+  },
+  "visibility": {
+    "requestId": "request_visibility",
+    "uploadId": "photo_fixture",
+    "visible": false,
+    "revision": 2
+  },
+  "visibilityReceipt": { "accepted": true },
+  "disconnected": {
+    "disconnected": true
+  }
+}

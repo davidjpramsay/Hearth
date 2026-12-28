@@ -1,4 +1,8 @@
 import {
+  PhotoCompanionDeviceSchema,
+  PhotoCompanionDevicesSchema,
+  PhotoCompanionDisconnectedSchema,
+  type PhotoCompanionApproval,
   PhotoCurationCommandResultSchema,
   PhotoDeletionCommandResultSchema,
   PhotoGallerySchema,
@@ -16,6 +20,26 @@ import { demoAdminHeaders, householdApiBase, request } from './core';
 import { sendPhotoUpload, type PhotoUploadProgress } from './photoUpload';
 
 export const photosApi = {
+  getPhotoCompanions: () =>
+    request(`${householdApiBase()}/photo-companions`, PhotoCompanionDevicesSchema, {
+      headers: demoAdminHeaders,
+    }),
+  approvePhotoCompanion: (approval: PhotoCompanionApproval) =>
+    request(`${householdApiBase()}/photo-companions/approvals`, PhotoCompanionDeviceSchema, {
+      method: 'POST',
+      headers: demoAdminHeaders,
+      body: JSON.stringify(approval),
+    }),
+  disconnectPhotoCompanion: ({ deviceId, requestId }: { deviceId: string; requestId: string }) =>
+    request(
+      `${householdApiBase()}/photo-companions/${deviceId}/revocations`,
+      PhotoCompanionDisconnectedSchema,
+      {
+        method: 'POST',
+        headers: demoAdminHeaders,
+        body: JSON.stringify({ requestId }),
+      },
+    ),
   getPhotos: () => request(`${householdApiBase()}/photos`, PhotoGallerySchema),
   getPhotoSource: (): Promise<PhotoSourceIndexStatus> =>
     request(`${householdApiBase()}/photo-source`, PhotoSourceIndexStatusSchema, {

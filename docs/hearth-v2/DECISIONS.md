@@ -1,5 +1,27 @@
 # Hearth v2 decision record
 
+## D-140 — Optional iPhone Favourites in Hearth Companion
+
+- Date 2026-12-28. Local work only. Release and household setup require separate approval.
+- An adult can choose future favourite photos on their own iPhone instead of selecting files
+  one at a time. Sharing starts off. Earlier favourites require a separate choice. The native
+  app filters on the phone and sends one still JPEG at a time to Hearth's managed photo store.
+  No Apple account, album URL, original, location, filename or library identifier goes to Hearth.
+- Refines D-052's manual selection rule only for this opt-in, on-device selection. The server
+  cannot browse Apple Photos. Each installation has a separate photo-sharing grant, approved by
+  an existing adult controller and removable without changing phone or TV access. The server
+  validates the approving connection and Photos availability on use. No browser cookie in the app.
+- Reuse the Hearth Companion identity and SwiftUI conventions. D-078 still applies in full.
+  The archived app and its EventKit code, routes and secrets stay excluded. The web companion
+  remains the administrator. No HA dependency, NAS share, Apple account or paid transfer service.
+- See [the photo companion contract](PHOTO_COMPANION_CONTRACT.md). A newly connected device
+  starts with sharing off. iOS decides when background processing runs.
+- A successful full read reconciles hearts on this phone’s previous uploads. Removing a heart
+  hides its share. Restoring the heart can restore it without another upload. A second phone’s
+  visible share still counts. Manual uploads and adult hide or unhide actions take precedence.
+  Failed reads, permission loss, pause and disconnect leave the gallery alone. No Apple edits,
+  automatic photo deletion or retroactive change to manually managed pictures.
+
 ## D-139 — Full-height routines with measured task paging
 
 - Date: 2026-11-06. Status: accepted UI refinement; local/release/device evidence separate.

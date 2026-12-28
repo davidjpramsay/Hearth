@@ -68,6 +68,9 @@ export const queryKeys = {
   get photos() {
     return [householdId(getHearthRuntime()), 'photos'] as const;
   },
+  get photoCompanions() {
+    return [householdId(getHearthRuntime()), 'photo-companions'] as const;
+  },
   get photoSource() {
     return [householdId(getHearthRuntime()), 'photo-source'] as const;
   },

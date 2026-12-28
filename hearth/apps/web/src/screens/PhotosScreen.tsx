@@ -62,9 +62,11 @@ export function PhotosScreen({
   );
   const wasAmbient = useRef(false);
   const pendingAutomaticFocusId = useRef<string | null>(null);
-  const [collageRef, collageSize] = useElementSize<HTMLDivElement>(
-    !preparing && query.data !== undefined,
-  );
+  // An empty gallery has no collage DOM node. Attach its observer when the first
+  // shared photo arrives and detach it when the last one is hidden.
+  const hasPhotos = !preparing && (query.data?.photos.length ?? 0) > 0;
+  const [collageRef, collageSize] = useElementSize<HTMLDivElement>(hasPhotos);
+  if (ambient && !hasPhotos) setAmbient(false);
   const { time: householdTime, date: householdDate } = useHouseholdDateTime();
 
   const gallery = query.data;
@@ -176,10 +178,10 @@ export function PhotosScreen({
 
   useEffect(() => {
     if (wasAmbient.current && !ambient) {
-      requestAnimationFrame(() => focusById('photos-start-ambient'));
+      requestAnimationFrame(() => focusById(hasPhotos ? 'photos-start-ambient' : 'nav-photos'));
     }
     wasAmbient.current = ambient;
-  }, [ambient]);
+  }, [ambient, hasPhotos]);
 
   if (preparing || query.isPending) return <LoadingState />;
   if (gallery === undefined) return <FailureState onRetry={() => void query.refetch()} />;

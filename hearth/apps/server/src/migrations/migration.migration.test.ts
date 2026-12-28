@@ -11,6 +11,35 @@ import { applyMigrations } from '../database.js';
 
 const temporaryDirectories: string[] = [];
 
+describe('0041 photo companion grants', () => {
+  it('preserves prior controller, module and photo import status without authorizing any app', () => {
+    const db = new Database(':memory:');
+    try {
+      for (const file of readdirSync(fileURLToPath(new URL('.', import.meta.url)))
+        .filter((file) => /^\d{4}_.*\.sql$/.test(file) && Number(file.slice(0, 4)) <= 40)
+        .sort())
+        db.exec(readFileSync(new URL(file, import.meta.url), 'utf8'));
+      db.exec(`INSERT INTO households VALUES('home_kept','Kept','Australia/Perth','en-AU',1,'now','now');
+        INSERT INTO members(id,household_id,display_name,colour,role,created_at,updated_at,capabilities_json) VALUES('member_kept','home_kept','Adult','#2f766d','adult','now','now','["household.admin"]');
+        INSERT INTO controller_phone_connections VALUES ('phone_kept','home_kept','member_kept','Owner','owner','now','now','later',NULL);
+        INSERT INTO household_modules VALUES('home_kept','photos',0,'now');
+        INSERT INTO photo_folder_import_status VALUES('home_kept','ready','now',3,'now');`);
+      const inventory = () =>
+        ['controller_phone_connections', 'household_modules', 'photo_folder_import_status'].map(
+          (table) => db.prepare('SELECT * FROM ' + table).all(),
+        );
+      const previous = inventory();
+      applyMigrations(db);
+      applyMigrations(db);
+      expect(inventory()).toEqual(previous);
+      expect(db.prepare('SELECT * FROM photo_companions').all()).toEqual([]);
+      expect(db.pragma('foreign_key_check')).toEqual([]);
+    } finally {
+      db.close();
+    }
+  });
+});
+
 describe('0036 Fitness module', () => {
   it('preserves existing module choices, plans and pairing grants without enabling Fitness', () => {
     const database = new Database(':memory:');
@@ -42,7 +71,7 @@ describe('0036 Fitness module', () => {
       for (const table of ['fitness_plans', 'fitness_progress', 'fitness_receipts'])
         expect(database.prepare(`SELECT * FROM ${table}`).all()).toEqual([]);
       expect(database.prepare('SELECT max(version) AS n FROM schema_migrations').get()).toEqual({
-        n: 40,
+        n: 41,
       });
       expect(database.pragma('foreign_key_check')).toEqual([]);
       database
@@ -197,7 +226,7 @@ describe('0031 additive connection codes', () => {
       database.prepare('SELECT count(*) AS n FROM controller_phone_invitation_codes').get(),
     ).toEqual({ n: 0 });
     expect(database.prepare('SELECT max(version) AS n FROM schema_migrations').get()).toEqual({
-      n: 40,
+      n: 41,
     });
     expect(database.pragma('foreign_key_check')).toEqual([]);
     database.close();
@@ -1557,7 +1586,7 @@ it('0037 adds an empty demonstration library without rewriting Fitness plans, ch
       'fitness_library_retired',
     ])
       expect(db.prepare(`SELECT count(*) n FROM ${table}`).get()).toEqual({ n: 0 });
-    expect(db.prepare('SELECT max(version) n FROM schema_migrations').get()).toEqual({ n: 40 });
+    expect(db.prepare('SELECT max(version) n FROM schema_migrations').get()).toEqual({ n: 41 });
   } finally {
     db.close();
   }
