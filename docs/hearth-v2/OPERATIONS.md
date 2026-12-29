@@ -678,12 +678,31 @@ icon may be cached; its refresh needs physical verification. Do not delete/re-ad
 web app, clear Safari/site data or make a new phone connection merely to update artwork. Preserve
 the current browser path and session, and check the installed icon after ordinary release reload.
 
+### Native Hearth app (D-142)
+
+Use the [iOS build and setup guide](../../hearth/apps/ios/README.md). The app connects to the
+existing private server. It requires no container, migration, DNS, firewall or TV update.
+Install over Companion with the same bundle and signing identity. Never uninstall as part of
+an upgrade. The new camera prompt appears only after **Scan QR**. A camera is optional.
+
+Keep a working owner connection. In the existing web app open **More → Phones & screens →
+Add phone**, choose the adult and show the QR. Enter its letters in the native app if both
+apps are on the same phone. Approve the named request on the original controller. Native
+**More → Settings → Phones & screens** should list two distinct connections for that adult.
+To remove a secondary app, disconnect just that connection. If it approved photo sharing,
+arrange new approval separately. Owner replacement is a deliberate recovery operation.
+
+Do not capture QR codes, private addresses, household content or secrets in troubleshooting
+artifacts. Verify the installed version, account role, refresh and photo consent separately.
+
 ### Optional iPhone Favourites (D-140)
 
 Use matching server, proxy and web versions with migration 0041, private HTTPS, the Photos
 module and an existing adult phone. Build and install the [signed iOS companion](../../hearth/apps/ios/README.md)
-on each participating phone. The web app added to the Home Screen remains the controller.
-Open **More → Manage photos → iPhone Favourites** there. Copy the address into the companion,
+on each participating phone. Connected native controllers can choose **More → iPhone Favourites →
+Connect photo sharing**, confirm, then grant permission and choose when to start.
+For photo-only use, open **More → Manage photos → iPhone Favourites** in the connected
+web app. Copy the address into the companion,
 approve its six letters with a phone name, then grant Photos access and start sharing locally.
 An adult can disconnect one photo source here without replacing a phone or screen.
 

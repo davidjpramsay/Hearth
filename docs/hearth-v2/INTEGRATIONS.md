@@ -696,7 +696,9 @@ a new recorded decision.
 
 ## Photos
 
-Adults approve iPhones in Manage photos and turn on sharing individually in Hearth Companion.
+Adults can approve an iPhone or iPad in Manage photos or from its connected native
+dashboard. Each device chooses whether to start sharing. Disconnecting the approving
+login ends its photo approvals. Other approvals continue.
 Manual browser uploads have been removed (D-141).
 
 The managed photo service
@@ -713,7 +715,7 @@ One explicitly approved Synology directory may additionally be mounted read-only
 bulk-import source. It is never a prerequisite for phone uploads and must not be the Synology Photos
 library root. The Hearth server cannot browse Apple Photos or Synology Photos and does not
 accept shared-album links. [iPhone Favourites](PHOTO_COMPANION_CONTRACT.md) runs only on a
-consenting phone and sends a freshly rendered JPEG to the managed collection.
+consenting iPhone or iPad and sends a freshly rendered JPEG to the managed collection.
 
 Do not attempt facial recognition or ingest every personal photo folder in the first release.
 
@@ -747,8 +749,10 @@ There is no active Apple Reminders read path. Use the Home Assistant Companion a
 - presence only if the household explicitly enables it
 - notifications for adult-facing integration failures where useful
 
-Use the responsive web companion for detailed editing. Optional Hearth Companion for iOS 17+
-handles only iPhone Favourites (D-140). No Apple ID, transfer subscription or Home Assistant
+Use either the responsive companion or the native iOS 17+ app for household management (D-142).
+The app uses the same private API. New or replacement calendar credentials stay in the web
+workflow. The iPhone Favourites client retains its separate grant and opt-in (D-140).
+No Apple ID, transfer subscription or Home Assistant
 installation is required for photo sharing. iOS schedules background processing. Opening the app
 checks for changes while enabled. See [setup and tests](../../hearth/apps/ios/README.md).
 Reusing the retired EventKit proof requires a new product and security decision.

@@ -21,6 +21,9 @@ and hosted on your own private server. Home Assistant is optional.
 - **Family games:** local two-player Connect Four and a Connections-style word game, with separate
   On/Off choices. [Private puzzle content setup](hearth/content/connections/README.md); no NYT archive
   is included.
+- **iPhone and iPad** can use the responsive web app or a [native SwiftUI build](hearth/apps/ios/README.md)
+  with household controls and optional iPhone Favourites. The native build currently requires
+  Xcode and local signing.
 - **Optional connections:** calendar providers and Home Assistant can add schedules, home actions
   and automations. Hearth’s core household features work without Home Assistant or an LLM.
 

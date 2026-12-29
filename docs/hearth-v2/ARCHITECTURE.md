@@ -421,7 +421,7 @@ Synology DS920+
 
 Input and automation
   Home Assistant Voice Preview Edition
-  iPhone Companion apps -> responsive Hearth web administration
+  iPhone and iPad -> native SwiftUI client or responsive Hearth web administration
   Existing PIR/IR through ESPHome
   Optional Zigbee/Thread and mmWave devices
 ```
@@ -459,6 +459,25 @@ Suggested modules:
 ### `apps/web`
 
 Owns the television and responsive companion presentation. It consumes only the Hearth API/client and browser-safe configuration. It does not connect directly to calendar providers, Home Assistant, Jellyfin, Music Assistant or the filesystem.
+
+### `apps/ios` (D-142)
+
+The existing SwiftUI target owns a phone controller and an independently optional Photos
+client. `Tools/household-models.mjs` reads the compiled shared schemas, emits Swift Codable
+types and checks for drift. Required nullable request fields encode as explicit JSON null.
+The server validates rules, capabilities, enabled modules, version checks and command IDs.
+
+`PhoneAccess` keeps pending and connected credentials in a device-local, unlocked-only
+Keychain record separate from the photo grant. `HearthTransport` uses HTTPS at the chosen
+root origin, an ephemeral session and an explicit proof per route. It rejects redirects.
+An approved session must resolve to the same private home and adult administrator before
+the dashboard opens. In-flight responses from suspended or revoked connections cannot resume
+writes. Foreground revalidation refreshes the home and current pages. A failed refresh keeps
+the last in-memory view read-only. The Photos background task has no controller dependency.
+
+Native games save moves and selection separately per server, household and adult in protected
+local files excluded from backup. Demo video uses a protected transient file after an authenticated
+household download. The client never sends cookies to an external player.
 
 ### `apps/tv`
 

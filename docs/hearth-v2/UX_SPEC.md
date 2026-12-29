@@ -1,5 +1,24 @@
 # Hearth v2 television and companion UX specification
 
+## Native iPhone and iPad (D-142)
+
+- The first screen explains where to get an invitation. Allow QR scanning, explicit paste
+  or six letters and the private Hearth address. On the same iPhone the adult can switch
+  back to the web app to approve. Give owner recovery a separate explicit decision.
+- Show Today, Calendar, Weather, Chores and More. Remove disabled modules from navigation.
+  More has an **Around home** grid and **Settings**, with a single search across both.
+  Use native navigation stacks, sheets, a labelled Back route, accessible completion controls
+  and text alongside colour. Keep larger text readable and allow scrolling on small screens.
+- On a wide iPad, Month shows up to two events per day and the remaining count. On a
+  compact layout or at larger text sizes, use day markers. Selecting a date displays its
+  complete list below. Compact Today shortcuts become full-width rows at accessibility sizes.
+- Keep iPhone Favourites (iPad Favourites on iPad) reachable before household sign-in and
+  from More. Show when it points at a different address. Never assume a dashboard invitation
+  authorises photo uploads.
+- Hide personal content in the app switcher. Offer retry without destroying drafts on a
+  network failure. Preserve household time and explicit confirmation for sensitive actions.
+  Retain TV and responsive web navigation unchanged.
+
 ## Recovery, phone navigation and Today
 
 - After startup, a temporary runtime connection failure keeps the current page and its drafts

@@ -1,9 +1,15 @@
 # Hearth v2 specifications
 
+## Native Hearth for iPhone and iPad
+
+[Build and connect the app](../../hearth/apps/ios/README.md) using the existing
+[adult phone contract](PHONE_CONNECTIONS_CONTRACT.md). D-142 extends the app with a native
+dashboard and settings while keeping web access and the separate photo grant.
+
 ## iPhone Favourites
 
 [Hearth Companion photo contract](PHOTO_COMPANION_CONTRACT.md) defines opt-in sharing, per-phone
-visibility and the limits on native access (D-140). See [device setup](../../hearth/apps/ios/README.md).
+visibility and the limits on the Photos grant (D-140). See [device setup](../../hearth/apps/ios/README.md).
 Apple Reminders stays archived under D-078.
 
 ## Public sharing

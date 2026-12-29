@@ -9,9 +9,18 @@ Native Bluetooth, Wi-Fi provisioning and trusted HDMI remain
 Private HTTPS only. No passwords or passkeys are required. The owner bootstraps the first
 controller using a privately supplied setup QR derived from the external first-use file.
 The operator fallback renders a separate replacement QR from its protected file; no long-key form.
-Subsequent browsers scan a QR invitation or type its six-letter uppercase code
+Subsequent browsers and native clients scan a QR invitation or type its six-letter uppercase code
 created by a connected controller, then wait for that controller's explicit approval.
 An adult and a connection are separate identities; browsers/profiles are not hardware-attested.
+
+### Native iPhone and iPad client (D-142)
+
+The app uses the same flow, private HTTPS origin, restricted pending cookie and approved
+session as a browser, with separate storage. Scanned fragments are consumed locally.
+The corresponding claim uses the HTTPS request body. A normal phone invite never migrates
+the web owner, even for the same person. Moving ownership requires the explicit recovery
+confirmation. The app never imports Safari credentials. The separate photo grant cannot
+serve as controller proof. No endpoint, schema, expiry or capability changes.
 
 ### Protected owner phone (D-103)
 

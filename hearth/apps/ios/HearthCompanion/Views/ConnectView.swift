@@ -63,7 +63,7 @@ struct ApprovalView: View {
     @State private var copied = false
 
     var body: some View {
-        Text("Connect this iPhone").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
+        Text("Connect this \(HearthDevice.model)").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
         Panel {
             ViewThatFits(in: .horizontal) {
                 HStack {
@@ -83,7 +83,7 @@ struct ApprovalView: View {
                 .background(CompanionPalette.green(scheme).opacity(0.09), in: .rect(cornerRadius: 16))
                 .accessibilityLabel(pairing.code.map(String.init).joined(separator: " "))
             Text(
-                "In **More → Manage photos → iPhone Favourites**, paste these letters, name this phone and tap **Approve iPhone**."
+                "In **More → Manage photos → iPhone Favourites**, paste these letters, name this device and tap **Approve iPhone**."
             )
             Text("Code expires at \(pairing.expiresAt.formatted(date: .omitted, time: .shortened)).")
                 .font(.callout).foregroundStyle(CompanionPalette.muted)
@@ -113,7 +113,7 @@ struct ApprovalView: View {
                 .font(.callout.weight(.semibold)).frame(minHeight: 44)
         }
         .disabled(pairing.expiresAt <= Date())
-        .accessibilityHint("Copies six letters on this iPhone until the code expires.")
+        .accessibilityHint("Copies six letters on this device until the code expires.")
     }
 }
 

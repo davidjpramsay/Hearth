@@ -7,23 +7,80 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01CC6B67262F3D4CEC725F1B /* RemindersPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42664E5E20E63EAC3DD060C5 /* RemindersPage.swift */; };
+		02460189144E8E1CE9B05ABF /* WeatherPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0824AF42ECF7F158E94B870D /* WeatherPage.swift */; };
+		02D22F0AE00427DFCDD71A51 /* CalendarPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24A76D0DD179CA69A28DA4A8 /* CalendarPage.swift */; };
+		0405E892B685841E6611594D /* Editors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DADF411908F7F7981A4FDED /* Editors.swift */; };
+		0475FB261CD861F08E26A767 /* PhoneAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A879EE7CBE387058EC8448 /* PhoneAccessTests.swift */; };
+		0866A6593B5744103FBF65D9 /* PhotoSettingsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38ABE7C3DC78EC1A03F34A1C /* PhotoSettingsPage.swift */; };
+		0A70A2506E80B44DE7264CBA /* PhotosPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10ECD6AC3F0D4E78CA8F3F8E /* PhotosPage.swift */; };
+		0BEDC92C11F03620A1BC144F /* HearthRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00E4932C216DF6BA2583E2DA /* HearthRoot.swift */; };
+		0D84D1F8209038E828E085AF /* HouseholdFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41D3ED92A6C933E9A8DD66E9 /* HouseholdFeatureTests.swift */; };
+		12A3DED56B819BFE5D07BEC4 /* HouseholdCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BC5804E5CE1C5F55B9FF5A6 /* HouseholdCommandTests.swift */; };
 		1354A184D09DC8D1104C3A93 /* SharingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B6C556DE21CA0D01DB5EA48 /* SharingPanel.swift */; };
+		1518C8E405DC08B7871EC444 /* AssistantSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA01B2E63DD6D8DFB66A04B /* AssistantSetup.swift */; };
+		244C9EC3F686920926491525 /* IndoorReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B78C6E0D2C5734815684AD8A /* IndoorReport.swift */; };
+		2C9C9F40485F86C56BC28710 /* FourGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0009BF84A30C308E7501559B /* FourGame.swift */; };
 		376BD394F0200DE3649FFDCB /* FavouritesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A45AB4920414FF539546ACEB /* FavouritesScreen.swift */; };
+		3F68A6881512D618FB75D3DD /* PhoneAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E6A9A0C0CC82A3C3BCCF8AE /* PhoneAccess.swift */; };
+		402CD34C1FC43438AC2245BB /* RemoteContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = E30158B301E64B079C95934E /* RemoteContent.swift */; };
+		44D287400882592AA63B1ED2 /* ChoresPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E866800E946F24221D9254F /* ChoresPage.swift */; };
+		4AF9C0C0801124C542544A14 /* HouseholdFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A236C7636EF1C08A11804237 /* HouseholdFixture.swift */; };
 		524A133A20DBA676F5B464EA /* FavouritesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D2529B06B6ADD0F4E7CECD6 /* FavouritesModel.swift */; };
+		57581C23AA8FCDE950ADCA5D /* DevicesPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436B60F94306B84FF3714334 /* DevicesPage.swift */; };
 		60A13D37B861D363E17802AA /* FavouriteLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5BB67B1B2B473BABD55A89E /* FavouriteLibrary.swift */; };
 		60D176BAD29CE73A8694EC1F /* PreviewHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF42CE3A26311ECB5362D286 /* PreviewHome.swift */; };
+		6109ACFD0DDFF06DD0F76FC6 /* ChoreSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F320CEC43BA1344233D11945 /* ChoreSettings.swift */; };
+		6B912B857ACF0F4AE9E91BEE /* GroupsGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC46524FF3806432BF2E4D73 /* GroupsGame.swift */; };
 		6F9088A63BA297B5B4A40020 /* HearthCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 945CAC16DDCF72CECBBF8082 /* HearthCompanionApp.swift */; };
+		6FA2953547508A71230DE016 /* HomeControlsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D24B8593A8F96078EB43B034 /* HomeControlsPage.swift */; };
+		75888D48CC447D98B6381B35 /* WordGuessGame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 202E8E00D781CE44F0A4AB38 /* WordGuessGame.swift */; };
 		762A90025AA7B26E1E25F20E /* HearthPhotoClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30338C0D626BC1053E8448F3 /* HearthPhotoClient.swift */; };
 		7B2B00EEEAB4A36817C5A531 /* TransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B1EEB05E2569E63FDE71679 /* TransportTests.swift */; };
 		7E44411D396AB2791E396261 /* EarlierFavouritesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 650B756A507DB1521EA0926E /* EarlierFavouritesSheet.swift */; };
 		83C6106055A807FFEC2DFD28 /* photo-companion-v1.json in Resources */ = {isa = PBXBuildFile; fileRef = 5A2F206664AD77EEE0CF6709 /* photo-companion-v1.json */; };
 		86478EBFE5D4965B92F054B5 /* FavouritesModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20553B4185F66E4F821493CD /* FavouritesModelTests.swift */; };
+		885939E58111BFDB9F6DC8C8 /* WatchExercise.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A9BA208022CCC0E1D5B74A /* WatchExercise.swift */; };
 		8DFEAB9A9E43FE5FC6D5DD2B /* PhotoKitLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7B5700A0D70F92F0BAB2266 /* PhotoKitLibrary.swift */; };
+		936431F64098D092B9ED9758 /* ControllerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB87397DC08787AE33A356C /* ControllerStore.swift */; };
+		95FAC64C0EF92EE9C0F10E56 /* FitnessPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51DFD9522191A69394B06B7C /* FitnessPage.swift */; };
+		979B1FA7A23BDB6E5FD17EB9 /* WorkoutForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BC734BD647B244B57E1DA5 /* WorkoutForm.swift */; };
 		97F781F5050260F77166A87D /* ConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 580493B0350E4BDFB1CBC404 /* ConnectView.swift */; };
+		99296065558762887CFE173C /* Completions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 112010EFD9A86B130096D395 /* Completions.swift */; };
 		9A7A6F3C9D64AB60C6C125CE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0BCEE04CFE6568CDD99678BA /* Assets.xcassets */; };
+		9C834E183D8E11DBECFCC5C3 /* RoutinePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95C56A53A85AF09BA8E2B6B2 /* RoutinePage.swift */; };
+		9DE31F815B45ABEA429010BE /* TodayPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 526944A7F06FF728361B0749 /* TodayPage.swift */; };
 		A014A315B7FC329D3BAE05D1 /* SharingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CBA118DF0E5DC04FFE71840 /* SharingStore.swift */; };
+		A183420A2571D0B1C72CD6FD /* ListsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB3A3FCB370233D0FC626D7B /* ListsPage.swift */; };
 		A1B8F197E7353CA0A2C0E3C1 /* PhotoContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D3EE0D34DC44129F660A99E /* PhotoContractTests.swift */; };
+		A3DFDB46BD322C3E70BF6EE2 /* WeatherLocationPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB9229B43DC33434F802A2C /* WeatherLocationPage.swift */; };
+		A4AA7B084BCC417F4C84BA46 /* PocketMoney.swift in Sources */ = {isa = PBXBuildFile; fileRef = 381D1779CBC0CBF2944687B0 /* PocketMoney.swift */; };
+		AA02A05760B2BA5A7FBEFBFC /* FitnessSettingsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D480F786245C6A57AD83A98 /* FitnessSettingsPage.swift */; };
+		AAB4AA7AEEE051A0925F0CA1 /* FamilyImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01AEDDFBD9087E85310F627 /* FamilyImage.swift */; };
+		ACDB7CE259E1BAADB91EFB41 /* GameScorePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40FA6F9E844A07F72063BB61 /* GameScorePage.swift */; };
+		AE566F165DD144A33E0A37D2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B6BC301D2CE95D6950EEAC5A /* PrivacyInfo.xcprivacy */; };
+		B0BA430B864C59DE63570DCD /* Destination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E924C17BB80034310A177FF /* Destination.swift */; };
+		C0CB49F8EBC29EDE9576C169 /* MealsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70A4CAF7AA81C88DB88C7611 /* MealsPage.swift */; };
+		C53CB23AA8044FECE7AD2051 /* Household.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD2841CF861ED9AD5B6CBD83 /* Household.swift */; };
+		C60B247FD14D376F16A2D9DD /* Wire.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15AEFCDC40910BAE768DB1AA /* Wire.swift */; };
+		CB1353633FC9BBF1D2078C06 /* HomeClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CFBCC67E33AB407A600E418 /* HomeClock.swift */; };
+		CB17B70A47093B197A839E72 /* FamilyPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F49B60AD81B4F5830A8147A4 /* FamilyPage.swift */; };
+		D0A9C190EBACF6D93EA88DA6 /* RoutineSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C77A6160433F91867343774 /* RoutineSettings.swift */; };
+		D19549CDD31AD659D072A710 /* ConnectHousehold.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF22E92A614C5590D44FE5F5 /* ConnectHousehold.swift */; };
+		D3C9ECEB61E103C402CE3212 /* ModulesPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B051AF5E9C935270E8CAE877 /* ModulesPage.swift */; };
 		D5016C366D0344FD109970AC /* PhotoConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA79304CE82B2325A03EB082 /* PhotoConnection.swift */; };
+		D82C1AC779CC38C8F620B2A6 /* HomeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E202C121458B256B65128A4 /* HomeStyle.swift */; };
+		D98EE49757B169FCFD49E775 /* AssistantPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F2AFC4707E0399067F9297A /* AssistantPage.swift */; };
+		DD7F3F4BE3213DA2B9825830 /* SystemPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A1B5ABD4C9B652F81AAEBDF /* SystemPage.swift */; };
+		E17EAE5C733CFA9D2A7B8B85 /* RecoveryPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 870C1BA9676923D405088CE4 /* RecoveryPage.swift */; };
+		E4BE81ACB683F204C152C21A /* CalendarConnectionPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24949E7F2FB09B9BFFF1E1C9 /* CalendarConnectionPage.swift */; };
+		E8B867C04B60C77F1E4D9A50 /* HearthTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74AC1B4FA8B8D462F923AB1 /* HearthTransport.swift */; };
+		EDF2F8DDD8862A1485DD4211 /* FitnessLibraryPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37DA34126ED968348E590E76 /* FitnessLibraryPage.swift */; };
+		EFBFE91E05E15A0283D7FF28 /* GamesPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C0898E524D269868C870BED /* GamesPage.swift */; };
+		F323FE66159E6FBD95140326 /* HouseholdTransportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17981CA20E416F8C57111398 /* HouseholdTransportTests.swift */; };
+		F99B51CEE786C93A54408E3E /* PairFavouritesHere.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BEDC78F37C5A83EFF88A66 /* PairFavouritesHere.swift */; };
+		FADA13CC63CEFB83D1860DB8 /* HearthTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA1024A7A7604F29A48BE065 /* HearthTabs.swift */; };
+		FF2F1EB64DECACBFEFC0A4D7 /* NBAPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 446785E8B06A69C46FF5656B /* NBAPage.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,34 +94,102 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0009BF84A30C308E7501559B /* FourGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourGame.swift; sourceTree = "<group>"; };
+		00E4932C216DF6BA2583E2DA /* HearthRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearthRoot.swift; sourceTree = "<group>"; };
+		04A879EE7CBE387058EC8448 /* PhoneAccessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneAccessTests.swift; sourceTree = "<group>"; };
+		0824AF42ECF7F158E94B870D /* WeatherPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherPage.swift; sourceTree = "<group>"; };
 		0BCEE04CFE6568CDD99678BA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		10ECD6AC3F0D4E78CA8F3F8E /* PhotosPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosPage.swift; sourceTree = "<group>"; };
+		112010EFD9A86B130096D395 /* Completions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Completions.swift; sourceTree = "<group>"; };
+		15AEFCDC40910BAE768DB1AA /* Wire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wire.swift; sourceTree = "<group>"; };
+		17981CA20E416F8C57111398 /* HouseholdTransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdTransportTests.swift; sourceTree = "<group>"; };
+		17A9BA208022CCC0E1D5B74A /* WatchExercise.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchExercise.swift; sourceTree = "<group>"; };
+		1E6A9A0C0CC82A3C3BCCF8AE /* PhoneAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneAccess.swift; sourceTree = "<group>"; };
+		202E8E00D781CE44F0A4AB38 /* WordGuessGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordGuessGame.swift; sourceTree = "<group>"; };
 		20553B4185F66E4F821493CD /* FavouritesModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouritesModelTests.swift; sourceTree = "<group>"; };
+		24949E7F2FB09B9BFFF1E1C9 /* CalendarConnectionPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarConnectionPage.swift; sourceTree = "<group>"; };
+		24A76D0DD179CA69A28DA4A8 /* CalendarPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarPage.swift; sourceTree = "<group>"; };
+		26BEDC78F37C5A83EFF88A66 /* PairFavouritesHere.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairFavouritesHere.swift; sourceTree = "<group>"; };
 		30338C0D626BC1053E8448F3 /* HearthPhotoClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearthPhotoClient.swift; sourceTree = "<group>"; };
+		37DA34126ED968348E590E76 /* FitnessLibraryPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessLibraryPage.swift; sourceTree = "<group>"; };
+		381D1779CBC0CBF2944687B0 /* PocketMoney.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketMoney.swift; sourceTree = "<group>"; };
+		38ABE7C3DC78EC1A03F34A1C /* PhotoSettingsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoSettingsPage.swift; sourceTree = "<group>"; };
 		39ABC1F8606D35C52A9ABD88 /* HearthCompanion.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HearthCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3C0898E524D269868C870BED /* GamesPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesPage.swift; sourceTree = "<group>"; };
 		3D2529B06B6ADD0F4E7CECD6 /* FavouritesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouritesModel.swift; sourceTree = "<group>"; };
+		40FA6F9E844A07F72063BB61 /* GameScorePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameScorePage.swift; sourceTree = "<group>"; };
+		41D3ED92A6C933E9A8DD66E9 /* HouseholdFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdFeatureTests.swift; sourceTree = "<group>"; };
+		42664E5E20E63EAC3DD060C5 /* RemindersPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemindersPage.swift; sourceTree = "<group>"; };
+		436B60F94306B84FF3714334 /* DevicesPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesPage.swift; sourceTree = "<group>"; };
+		446785E8B06A69C46FF5656B /* NBAPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NBAPage.swift; sourceTree = "<group>"; };
+		47BC734BD647B244B57E1DA5 /* WorkoutForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutForm.swift; sourceTree = "<group>"; };
+		4CA01B2E63DD6D8DFB66A04B /* AssistantSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantSetup.swift; sourceTree = "<group>"; };
 		4D3EE0D34DC44129F660A99E /* PhotoContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoContractTests.swift; sourceTree = "<group>"; };
+		4DADF411908F7F7981A4FDED /* Editors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editors.swift; sourceTree = "<group>"; };
+		4E866800E946F24221D9254F /* ChoresPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChoresPage.swift; sourceTree = "<group>"; };
+		51DFD9522191A69394B06B7C /* FitnessPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessPage.swift; sourceTree = "<group>"; };
+		526944A7F06FF728361B0749 /* TodayPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayPage.swift; sourceTree = "<group>"; };
 		580493B0350E4BDFB1CBC404 /* ConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectView.swift; sourceTree = "<group>"; };
 		5A2F206664AD77EEE0CF6709 /* photo-companion-v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "photo-companion-v1.json"; sourceTree = "<group>"; };
 		650B756A507DB1521EA0926E /* EarlierFavouritesSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EarlierFavouritesSheet.swift; sourceTree = "<group>"; };
 		6B6C556DE21CA0D01DB5EA48 /* SharingPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingPanel.swift; sourceTree = "<group>"; };
+		6BB9229B43DC33434F802A2C /* WeatherLocationPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherLocationPage.swift; sourceTree = "<group>"; };
+		6C77A6160433F91867343774 /* RoutineSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineSettings.swift; sourceTree = "<group>"; };
+		6F2AFC4707E0399067F9297A /* AssistantPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantPage.swift; sourceTree = "<group>"; };
+		70A4CAF7AA81C88DB88C7611 /* MealsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealsPage.swift; sourceTree = "<group>"; };
+		7BC5804E5CE1C5F55B9FF5A6 /* HouseholdCommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdCommandTests.swift; sourceTree = "<group>"; };
 		7CBA118DF0E5DC04FFE71840 /* SharingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingStore.swift; sourceTree = "<group>"; };
+		7D480F786245C6A57AD83A98 /* FitnessSettingsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitnessSettingsPage.swift; sourceTree = "<group>"; };
+		870C1BA9676923D405088CE4 /* RecoveryPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryPage.swift; sourceTree = "<group>"; };
+		8A1B5ABD4C9B652F81AAEBDF /* SystemPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemPage.swift; sourceTree = "<group>"; };
 		8B288F7D8F088BE6F0981E6A /* HearthCompanionTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HearthCompanionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E202C121458B256B65128A4 /* HomeStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeStyle.swift; sourceTree = "<group>"; };
+		8E924C17BB80034310A177FF /* Destination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Destination.swift; sourceTree = "<group>"; };
 		945CAC16DDCF72CECBBF8082 /* HearthCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearthCompanionApp.swift; sourceTree = "<group>"; };
+		95C56A53A85AF09BA8E2B6B2 /* RoutinePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutinePage.swift; sourceTree = "<group>"; };
 		9B1EEB05E2569E63FDE71679 /* TransportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportTests.swift; sourceTree = "<group>"; };
+		9CFBCC67E33AB407A600E418 /* HomeClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeClock.swift; sourceTree = "<group>"; };
+		A236C7636EF1C08A11804237 /* HouseholdFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdFixture.swift; sourceTree = "<group>"; };
 		A45AB4920414FF539546ACEB /* FavouritesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouritesScreen.swift; sourceTree = "<group>"; };
 		A5BB67B1B2B473BABD55A89E /* FavouriteLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouriteLibrary.swift; sourceTree = "<group>"; };
 		AA1A33E50C5470B9C3CC0C60 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		AA79304CE82B2325A03EB082 /* PhotoConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoConnection.swift; sourceTree = "<group>"; };
+		AF22E92A614C5590D44FE5F5 /* ConnectHousehold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectHousehold.swift; sourceTree = "<group>"; };
+		B051AF5E9C935270E8CAE877 /* ModulesPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModulesPage.swift; sourceTree = "<group>"; };
+		B6BC301D2CE95D6950EEAC5A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B78C6E0D2C5734815684AD8A /* IndoorReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndoorReport.swift; sourceTree = "<group>"; };
+		BA1024A7A7604F29A48BE065 /* HearthTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearthTabs.swift; sourceTree = "<group>"; };
+		D24B8593A8F96078EB43B034 /* HomeControlsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeControlsPage.swift; sourceTree = "<group>"; };
+		DB3A3FCB370233D0FC626D7B /* ListsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListsPage.swift; sourceTree = "<group>"; };
+		DCB87397DC08787AE33A356C /* ControllerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerStore.swift; sourceTree = "<group>"; };
+		DD2841CF861ED9AD5B6CBD83 /* Household.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Household.swift; sourceTree = "<group>"; };
+		E30158B301E64B079C95934E /* RemoteContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteContent.swift; sourceTree = "<group>"; };
+		F01AEDDFBD9087E85310F627 /* FamilyImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyImage.swift; sourceTree = "<group>"; };
+		F320CEC43BA1344233D11945 /* ChoreSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChoreSettings.swift; sourceTree = "<group>"; };
+		F49B60AD81B4F5830A8147A4 /* FamilyPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyPage.swift; sourceTree = "<group>"; };
+		F74AC1B4FA8B8D462F923AB1 /* HearthTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HearthTransport.swift; sourceTree = "<group>"; };
 		F7B5700A0D70F92F0BAB2266 /* PhotoKitLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoKitLibrary.swift; sourceTree = "<group>"; };
+		FC46524FF3806432BF2E4D73 /* GroupsGame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupsGame.swift; sourceTree = "<group>"; };
 		FF42CE3A26311ECB5362D286 /* PreviewHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewHome.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		0D5D3FE61C979FB59FBA1C24 /* Sports */ = {
+			isa = PBXGroup;
+			children = (
+				40FA6F9E844A07F72063BB61 /* GameScorePage.swift */,
+				446785E8B06A69C46FF5656B /* NBAPage.swift */,
+			);
+			path = Sports;
+			sourceTree = "<group>";
+		};
 		1B82BFC9B56DE4F56B9AA020 /* Photos */ = {
 			isa = PBXGroup;
 			children = (
 				A5BB67B1B2B473BABD55A89E /* FavouriteLibrary.swift */,
 				F7B5700A0D70F92F0BAB2266 /* PhotoKitLibrary.swift */,
+				38ABE7C3DC78EC1A03F34A1C /* PhotoSettingsPage.swift */,
+				10ECD6AC3F0D4E78CA8F3F8E /* PhotosPage.swift */,
 			);
 			path = Photos;
 			sourceTree = "<group>";
@@ -85,6 +210,28 @@
 			path = fixtures;
 			sourceTree = "<group>";
 		};
+		3655BF047537224F847E4639 /* Daily */ = {
+			isa = PBXGroup;
+			children = (
+				F320CEC43BA1344233D11945 /* ChoreSettings.swift */,
+				4E866800E946F24221D9254F /* ChoresPage.swift */,
+				DB3A3FCB370233D0FC626D7B /* ListsPage.swift */,
+				70A4CAF7AA81C88DB88C7611 /* MealsPage.swift */,
+				381D1779CBC0CBF2944687B0 /* PocketMoney.swift */,
+				42664E5E20E63EAC3DD060C5 /* RemindersPage.swift */,
+			);
+			path = Daily;
+			sourceTree = "<group>";
+		};
+		3E384969C0401F422D4031C7 /* Routines */ = {
+			isa = PBXGroup;
+			children = (
+				95C56A53A85AF09BA8E2B6B2 /* RoutinePage.swift */,
+				6C77A6160433F91867343774 /* RoutineSettings.swift */,
+			);
+			path = Routines;
+			sourceTree = "<group>";
+		};
 		49213E10E2CE56BC2A33D560 /* hearth */ = {
 			isa = PBXGroup;
 			children = (
@@ -94,6 +241,28 @@
 			path = ../..;
 			sourceTree = "<group>";
 		};
+		4A236302872370ED13A48FE0 /* Games */ = {
+			isa = PBXGroup;
+			children = (
+				0009BF84A30C308E7501559B /* FourGame.swift */,
+				3C0898E524D269868C870BED /* GamesPage.swift */,
+				FC46524FF3806432BF2E4D73 /* GroupsGame.swift */,
+				202E8E00D781CE44F0A4AB38 /* WordGuessGame.swift */,
+			);
+			path = Games;
+			sourceTree = "<group>";
+		};
+		5170D0E35B646EFF92D820FD /* Dashboard */ = {
+			isa = PBXGroup;
+			children = (
+				24A76D0DD179CA69A28DA4A8 /* CalendarPage.swift */,
+				B78C6E0D2C5734815684AD8A /* IndoorReport.swift */,
+				526944A7F06FF728361B0749 /* TodayPage.swift */,
+				0824AF42ECF7F158E94B870D /* WeatherPage.swift */,
+			);
+			path = Dashboard;
+			sourceTree = "<group>";
+		};
 		816AB347FE623E3B8ECC20FE /* HearthCompanion */ = {
 			isa = PBXGroup;
 			children = (
@@ -101,8 +270,19 @@
 				945CAC16DDCF72CECBBF8082 /* HearthCompanionApp.swift */,
 				AA1A33E50C5470B9C3CC0C60 /* Info.plist */,
 				FF42CE3A26311ECB5362D286 /* PreviewHome.swift */,
+				B6BC301D2CE95D6950EEAC5A /* PrivacyInfo.xcprivacy */,
+				E30B12F296B5E3D6F09995E4 /* Connections */,
+				3655BF047537224F847E4639 /* Daily */,
+				5170D0E35B646EFF92D820FD /* Dashboard */,
+				ECEFB8D474BDCA7E31A3F4FA /* Design */,
+				ED7FCE1C08393BC94C242D1C /* Fitness */,
+				4A236302872370ED13A48FE0 /* Games */,
+				B88ABA766C03690669AC86B7 /* Household */,
 				1B82BFC9B56DE4F56B9AA020 /* Photos */,
+				3E384969C0401F422D4031C7 /* Routines */,
+				AC4126F21BA67C58922E8F28 /* Settings */,
 				B6FA8C827E78085D46AA8FDD /* Sharing */,
+				0D5D3FE61C979FB59FBA1C24 /* Sports */,
 				E59AC9128FC48BAEAB5EC080 /* Views */,
 			);
 			path = HearthCompanion;
@@ -121,10 +301,27 @@
 			isa = PBXGroup;
 			children = (
 				20553B4185F66E4F821493CD /* FavouritesModelTests.swift */,
+				7BC5804E5CE1C5F55B9FF5A6 /* HouseholdCommandTests.swift */,
+				41D3ED92A6C933E9A8DD66E9 /* HouseholdFeatureTests.swift */,
+				A236C7636EF1C08A11804237 /* HouseholdFixture.swift */,
+				17981CA20E416F8C57111398 /* HouseholdTransportTests.swift */,
+				04A879EE7CBE387058EC8448 /* PhoneAccessTests.swift */,
 				4D3EE0D34DC44129F660A99E /* PhotoContractTests.swift */,
 				9B1EEB05E2569E63FDE71679 /* TransportTests.swift */,
 			);
 			path = HearthCompanionTests;
+			sourceTree = "<group>";
+		};
+		AC4126F21BA67C58922E8F28 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				436B60F94306B84FF3714334 /* DevicesPage.swift */,
+				F49B60AD81B4F5830A8147A4 /* FamilyPage.swift */,
+				B051AF5E9C935270E8CAE877 /* ModulesPage.swift */,
+				870C1BA9676923D405088CE4 /* RecoveryPage.swift */,
+				8A1B5ABD4C9B652F81AAEBDF /* SystemPage.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		B6FA8C827E78085D46AA8FDD /* Sharing */ = {
@@ -136,6 +333,20 @@
 				7CBA118DF0E5DC04FFE71840 /* SharingStore.swift */,
 			);
 			path = Sharing;
+			sourceTree = "<group>";
+		};
+		B88ABA766C03690669AC86B7 /* Household */ = {
+			isa = PBXGroup;
+			children = (
+				112010EFD9A86B130096D395 /* Completions.swift */,
+				DCB87397DC08787AE33A356C /* ControllerStore.swift */,
+				F74AC1B4FA8B8D462F923AB1 /* HearthTransport.swift */,
+				9CFBCC67E33AB407A600E418 /* HomeClock.swift */,
+				DD2841CF861ED9AD5B6CBD83 /* Household.swift */,
+				1E6A9A0C0CC82A3C3BCCF8AE /* PhoneAccess.swift */,
+				15AEFCDC40910BAE768DB1AA /* Wire.swift */,
+			);
+			path = Household;
 			sourceTree = "<group>";
 		};
 		C3F923061B0814372F010536 /* packages */ = {
@@ -156,15 +367,55 @@
 			);
 			sourceTree = "<group>";
 		};
+		E30B12F296B5E3D6F09995E4 /* Connections */ = {
+			isa = PBXGroup;
+			children = (
+				6F2AFC4707E0399067F9297A /* AssistantPage.swift */,
+				4CA01B2E63DD6D8DFB66A04B /* AssistantSetup.swift */,
+				24949E7F2FB09B9BFFF1E1C9 /* CalendarConnectionPage.swift */,
+				D24B8593A8F96078EB43B034 /* HomeControlsPage.swift */,
+				6BB9229B43DC33434F802A2C /* WeatherLocationPage.swift */,
+			);
+			path = Connections;
+			sourceTree = "<group>";
+		};
 		E59AC9128FC48BAEAB5EC080 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				AF22E92A614C5590D44FE5F5 /* ConnectHousehold.swift */,
 				580493B0350E4BDFB1CBC404 /* ConnectView.swift */,
 				650B756A507DB1521EA0926E /* EarlierFavouritesSheet.swift */,
 				A45AB4920414FF539546ACEB /* FavouritesScreen.swift */,
+				00E4932C216DF6BA2583E2DA /* HearthRoot.swift */,
+				BA1024A7A7604F29A48BE065 /* HearthTabs.swift */,
+				26BEDC78F37C5A83EFF88A66 /* PairFavouritesHere.swift */,
 				6B6C556DE21CA0D01DB5EA48 /* SharingPanel.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		ECEFB8D474BDCA7E31A3F4FA /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				8E924C17BB80034310A177FF /* Destination.swift */,
+				4DADF411908F7F7981A4FDED /* Editors.swift */,
+				F01AEDDFBD9087E85310F627 /* FamilyImage.swift */,
+				8E202C121458B256B65128A4 /* HomeStyle.swift */,
+				E30158B301E64B079C95934E /* RemoteContent.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		ED7FCE1C08393BC94C242D1C /* Fitness */ = {
+			isa = PBXGroup;
+			children = (
+				37DA34126ED968348E590E76 /* FitnessLibraryPage.swift */,
+				51DFD9522191A69394B06B7C /* FitnessPage.swift */,
+				7D480F786245C6A57AD83A98 /* FitnessSettingsPage.swift */,
+				17A9BA208022CCC0E1D5B74A /* WatchExercise.swift */,
+				47BC734BD647B244B57E1DA5 /* WorkoutForm.swift */,
+			);
+			path = Fitness;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -259,6 +510,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9A7A6F3C9D64AB60C6C125CE /* Assets.xcassets in Resources */,
+				AE566F165DD144A33E0A37D2 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -270,6 +522,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				86478EBFE5D4965B92F054B5 /* FavouritesModelTests.swift in Sources */,
+				12A3DED56B819BFE5D07BEC4 /* HouseholdCommandTests.swift in Sources */,
+				0D84D1F8209038E828E085AF /* HouseholdFeatureTests.swift in Sources */,
+				4AF9C0C0801124C542544A14 /* HouseholdFixture.swift in Sources */,
+				F323FE66159E6FBD95140326 /* HouseholdTransportTests.swift in Sources */,
+				0475FB261CD861F08E26A767 /* PhoneAccessTests.swift in Sources */,
 				A1B8F197E7353CA0A2C0E3C1 /* PhotoContractTests.swift in Sources */,
 				7B2B00EEEAB4A36817C5A531 /* TransportTests.swift in Sources */,
 			);
@@ -279,18 +536,69 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D98EE49757B169FCFD49E775 /* AssistantPage.swift in Sources */,
+				1518C8E405DC08B7871EC444 /* AssistantSetup.swift in Sources */,
+				E4BE81ACB683F204C152C21A /* CalendarConnectionPage.swift in Sources */,
+				02D22F0AE00427DFCDD71A51 /* CalendarPage.swift in Sources */,
+				6109ACFD0DDFF06DD0F76FC6 /* ChoreSettings.swift in Sources */,
+				44D287400882592AA63B1ED2 /* ChoresPage.swift in Sources */,
+				99296065558762887CFE173C /* Completions.swift in Sources */,
+				D19549CDD31AD659D072A710 /* ConnectHousehold.swift in Sources */,
 				97F781F5050260F77166A87D /* ConnectView.swift in Sources */,
+				936431F64098D092B9ED9758 /* ControllerStore.swift in Sources */,
+				B0BA430B864C59DE63570DCD /* Destination.swift in Sources */,
+				57581C23AA8FCDE950ADCA5D /* DevicesPage.swift in Sources */,
 				7E44411D396AB2791E396261 /* EarlierFavouritesSheet.swift in Sources */,
+				0405E892B685841E6611594D /* Editors.swift in Sources */,
+				AAB4AA7AEEE051A0925F0CA1 /* FamilyImage.swift in Sources */,
+				CB17B70A47093B197A839E72 /* FamilyPage.swift in Sources */,
 				60A13D37B861D363E17802AA /* FavouriteLibrary.swift in Sources */,
 				524A133A20DBA676F5B464EA /* FavouritesModel.swift in Sources */,
 				376BD394F0200DE3649FFDCB /* FavouritesScreen.swift in Sources */,
+				EDF2F8DDD8862A1485DD4211 /* FitnessLibraryPage.swift in Sources */,
+				95FAC64C0EF92EE9C0F10E56 /* FitnessPage.swift in Sources */,
+				AA02A05760B2BA5A7FBEFBFC /* FitnessSettingsPage.swift in Sources */,
+				2C9C9F40485F86C56BC28710 /* FourGame.swift in Sources */,
+				ACDB7CE259E1BAADB91EFB41 /* GameScorePage.swift in Sources */,
+				EFBFE91E05E15A0283D7FF28 /* GamesPage.swift in Sources */,
+				6B912B857ACF0F4AE9E91BEE /* GroupsGame.swift in Sources */,
 				6F9088A63BA297B5B4A40020 /* HearthCompanionApp.swift in Sources */,
 				762A90025AA7B26E1E25F20E /* HearthPhotoClient.swift in Sources */,
+				0BEDC92C11F03620A1BC144F /* HearthRoot.swift in Sources */,
+				FADA13CC63CEFB83D1860DB8 /* HearthTabs.swift in Sources */,
+				E8B867C04B60C77F1E4D9A50 /* HearthTransport.swift in Sources */,
+				CB1353633FC9BBF1D2078C06 /* HomeClock.swift in Sources */,
+				6FA2953547508A71230DE016 /* HomeControlsPage.swift in Sources */,
+				D82C1AC779CC38C8F620B2A6 /* HomeStyle.swift in Sources */,
+				C53CB23AA8044FECE7AD2051 /* Household.swift in Sources */,
+				244C9EC3F686920926491525 /* IndoorReport.swift in Sources */,
+				A183420A2571D0B1C72CD6FD /* ListsPage.swift in Sources */,
+				C0CB49F8EBC29EDE9576C169 /* MealsPage.swift in Sources */,
+				D3C9ECEB61E103C402CE3212 /* ModulesPage.swift in Sources */,
+				FF2F1EB64DECACBFEFC0A4D7 /* NBAPage.swift in Sources */,
+				F99B51CEE786C93A54408E3E /* PairFavouritesHere.swift in Sources */,
+				3F68A6881512D618FB75D3DD /* PhoneAccess.swift in Sources */,
 				D5016C366D0344FD109970AC /* PhotoConnection.swift in Sources */,
 				8DFEAB9A9E43FE5FC6D5DD2B /* PhotoKitLibrary.swift in Sources */,
+				0866A6593B5744103FBF65D9 /* PhotoSettingsPage.swift in Sources */,
+				0A70A2506E80B44DE7264CBA /* PhotosPage.swift in Sources */,
+				A4AA7B084BCC417F4C84BA46 /* PocketMoney.swift in Sources */,
 				60D176BAD29CE73A8694EC1F /* PreviewHome.swift in Sources */,
+				E17EAE5C733CFA9D2A7B8B85 /* RecoveryPage.swift in Sources */,
+				01CC6B67262F3D4CEC725F1B /* RemindersPage.swift in Sources */,
+				402CD34C1FC43438AC2245BB /* RemoteContent.swift in Sources */,
+				9C834E183D8E11DBECFCC5C3 /* RoutinePage.swift in Sources */,
+				D0A9C190EBACF6D93EA88DA6 /* RoutineSettings.swift in Sources */,
 				1354A184D09DC8D1104C3A93 /* SharingPanel.swift in Sources */,
 				A014A315B7FC329D3BAE05D1 /* SharingStore.swift in Sources */,
+				DD7F3F4BE3213DA2B9825830 /* SystemPage.swift in Sources */,
+				9DE31F815B45ABEA429010BE /* TodayPage.swift in Sources */,
+				885939E58111BFDB9F6DC8C8 /* WatchExercise.swift in Sources */,
+				A3DFDB46BD322C3E70BF6EE2 /* WeatherLocationPage.swift in Sources */,
+				02460189144E8E1CE9B05ABF /* WeatherPage.swift in Sources */,
+				C60B247FD14D376F16A2D9DD /* Wire.swift in Sources */,
+				75888D48CC447D98B6381B35 /* WordGuessGame.swift in Sources */,
+				979B1FA7A23BDB6E5FD17EB9 /* WorkoutForm.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -375,7 +683,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -389,7 +697,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 2.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -454,7 +762,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -474,7 +782,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 2.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

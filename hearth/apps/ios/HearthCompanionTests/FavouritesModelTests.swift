@@ -126,6 +126,19 @@ final class FavouritesModelTests: XCTestCase {
         XCTAssertTrue(library.data.exports.isEmpty)
     }
 
+    func testNativeDashboardShowsSharingOnlyForTheRightHome() async throws {
+        let other = try XCTUnwrap(URL(string: "https://other.example.invalid"))
+        let model = await enabled()
+        let origin = try XCTUnwrap(model.phone?.origin)
+        XCTAssertEqual(model.sharingCaption(for: origin), "Sharing is on")
+        XCTAssertEqual(model.sharingCaption(for: other), "Connected to a different Hearth")
+        let restored = open()
+        XCTAssertEqual(restored.sharingCaption(for: origin), "Sharing is on")
+        restored.pause()
+        XCTAssertEqual(restored.sharingCaption(for: origin), "Sharing is off")
+        XCTAssertTrue(server.data.requests.isEmpty)
+    }
+
     func testNewHeartsOnlyAndPickingEarlierIsExplicit() async {
         let model = await enabled()
         XCTAssertEqual(model.earlier.count, 1)
@@ -261,6 +274,36 @@ final class FavouritesModelTests: XCTestCase {
         await model.enable()
         XCTAssertTrue(server.data.requests.isEmpty)
         XCTAssertEqual(model.earlier.count, 2)
+    }
+
+    func testDashboardSignOutKeepsIndependentSharingAndDoesNotSendNewHearts() async throws {
+        let model = await enabled()
+        let origin = try XCTUnwrap(model.phone?.origin)
+        library.state.withLock { $0.hearts.append("new") }
+        await model.recheckAfterSignOut(from: origin)
+        XCTAssertTrue(open().isEnabled)
+        XCTAssertNil(model.problem)
+        XCTAssertTrue(server.data.requests.isEmpty)
+        XCTAssertTrue(library.data.exports.isEmpty)
+        XCTAssertFalse(server.data.disconnected)
+    }
+
+    func testDashboardSignOutRechecksOnlyItsHomeAndRespectsServerRevocation() async throws {
+        let model = await enabled()
+        let origin = try XCTUnwrap(model.phone?.origin)
+        let other = try PhotoConnection.validatedOrigin("elsewhere.example.test")
+        server.state.withLock { $0.error = .expired }
+        await model.recheckAfterSignOut(from: other)
+        XCTAssertTrue(open().isEnabled)
+        server.state.withLock { $0.error = .unavailable }
+        await model.recheckAfterSignOut(from: origin)
+        XCTAssertTrue(open().isEnabled)
+        XCTAssertEqual(model.problem, .unavailable)
+        server.state.withLock { $0.error = .expired }
+        await model.recheckAfterSignOut(from: origin)
+        XCTAssertFalse(open().isPaired)
+        XCTAssertEqual(model.problem, .expired)
+        XCTAssertTrue(library.data.exports.isEmpty)
     }
 
     func testDisabledAndRevokedBlockAccessBeforeReadingPhotos() async {

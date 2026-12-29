@@ -9,9 +9,9 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleDisplayName</key>
-    <string>Hearth Companion</string>
+    <string>Hearth</string>
     <key>CFBundleName</key>
-    <string>Hearth Companion</string>
+    <string>Hearth</string>
     <key>CFBundleShortVersionString</key>
     <string>$(MARKETING_VERSION)</string>
     <key>CFBundleVersion</key>
@@ -25,7 +25,9 @@
         <string>processing</string>
     </array>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Connect to your private Hearth to share favourite photos with your household.</string>
+    <string>Show and manage your family’s private Hearth on your home network.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Scan a connection QR from a trusted Hearth device. No images are saved or sent.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>Hearth needs Full Access to find photos you mark as favourites. Only favourite pictures you choose to share go to your family’s Hearth. Your originals stay unchanged.</string>
     <key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>

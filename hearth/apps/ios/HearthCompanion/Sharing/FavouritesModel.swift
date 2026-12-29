@@ -79,6 +79,13 @@ final class FavouritesModel {
         }
     }
 
+    // Only the server knows which adult session approved this device. Recheck that
+    // grant without fetching favourites, exporting images or changing sharing consent.
+    func recheckAfterSignOut(from origin: URL) async {
+        guard ready, isPaired, let phone, phone.origin == origin else { return }
+        await perform(.checking) { try await self.validate(phone) }
+    }
+
     func requestAccess() async {
         guard isPaired, access == .unknown else { return }
         await perform(.permission) {

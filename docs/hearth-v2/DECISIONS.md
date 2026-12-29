@@ -1,5 +1,24 @@
 # Hearth v2 decision record
 
+## D-142 — One native Hearth app with independent adult and Photos access
+
+- 29 December 2026. Keep the responsive web app and TV. Update the existing SwiftUI
+  installation in place for iPhone and iPad. Its dashboard, household tools and settings use
+  native views and the existing private API. This extends D-140's photo-only app scope.
+- An installation can have an adult grant, a photo grant, both or neither. The web owner can
+  invite the app as another controller for the same adult. The web owner remains protected.
+  A scanned QR or six letters still requires the normal approval. Only explicit first-use or
+  owner recovery can create or replace the owner. A screen credential never grants adult access.
+- The adult transport has its own foreground session, no redirects or shared browser storage,
+  and a separate device-only Keychain entry. It uses the D-102 through D-110 phone contract.
+  PhotoKit and scheduled work use only the D-140 photo grant. An adult can approve a photo
+  request in the app. This does not choose photos, request Photos access or enable sharing.
+  Existing sharing choices, old uploads and gallery curation survive the app update.
+- Keep the D-078 retirement of EventKit. Reminders use Hearth's existing household commands.
+  Initial or replacement provider sign-in for Calendar remains in the connected web app.
+  There is no new API, migration, host permission, background dashboard service or HA requirement.
+  An iOS source build, signed installation, pairing and physical household checks have separate gates.
+
 ## D-141 — Retire manual family photo uploads
 
 - 29 December 2026. The household chose iPhone Favourites as the phone sharing workflow.

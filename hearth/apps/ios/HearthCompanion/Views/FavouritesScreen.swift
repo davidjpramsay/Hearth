@@ -2,6 +2,9 @@ import SwiftUI
 
 struct FavouritesScreen: View {
     let model: FavouritesModel
+    var home: Household?
+    var managedLifecycle = false
+    var close: (() -> Void)?
     @Environment(\.scenePhase) private var phase
     @Environment(\.colorScheme) private var scheme
     @State private var review: Review?
@@ -23,16 +26,20 @@ struct FavouritesScreen: View {
                             .accessibilityHidden(true)
                         Text("Hearth").font(.title2.weight(.bold))
                         Spacer()
+                        if let close { Button("Done", action: close).font(.headline) }
                         if model.isPaired {
                             Menu {
-                                Button("Disconnect iPhone", systemImage: "xmark.circle", role: .destructive) {
+                                Button(
+                                    "Disconnect photo sharing", systemImage: "xmark.circle",
+                                    role: .destructive
+                                ) {
                                     confirmingDisconnect = true
                                 }
                             } label: {
                                 Image(systemName: "ellipsis.circle").font(.title2).frame(
                                     width: 44, height: 44)
                             }
-                            .accessibilityLabel("Connection options")
+                            .accessibilityLabel("Photo sharing options")
                         }
                     }
                     if let message = model.problem?.errorDescription, model.problem != .access {
@@ -43,10 +50,22 @@ struct FavouritesScreen: View {
                             .accessibilityLabel("Sharing issue. " + message)
                     }
                     if !model.ready {
-                        Text("Unlock this iPhone to read your sharing settings.")
+                        Text("Unlock this device to read your sharing settings.")
                         PrimaryAction("Try again") { model.restore() }
                     } else if let phone = model.phone {
+                        if let home, home.origin != phone.origin {
+                            Label(
+                                "Photos are linked to a different Hearth address. Your dashboard connection won’t change it.",
+                                systemImage: "info.circle"
+                            )
+                            .font(.callout)
+                        }
                         if let pending = phone.pending {
+                            if let home, home.enabled.photos, phone.origin == home.origin,
+                                pending.expiresAt > Date()
+                            {
+                                PairFavouritesHere(model: model, home: home).environment(home)
+                            }
                             ApprovalView(model: model, pairing: pending)
                         } else {
                             SharingPanel(model: model) {
@@ -56,6 +75,8 @@ struct FavouritesScreen: View {
                         Label(phone.origin.absoluteString, systemImage: "lock.fill")
                             .font(.footnote).foregroundStyle(CompanionPalette.muted)
                             .fixedSize(horizontal: false, vertical: true)
+                    } else if let home {
+                        PairFavouritesHere(model: model, home: home).environment(home)
                     } else {
                         ConnectView(model: model, address: $address)
                     }
@@ -72,19 +93,21 @@ struct FavouritesScreen: View {
                     .overlay { privacyCover }
             }
             .confirmationDialog(
-                "Disconnect this iPhone?", isPresented: $confirmingDisconnect,
+                "Disconnect photo sharing?", isPresented: $confirmingDisconnect,
                 titleVisibility: .visible
             ) {
-                Button("Disconnect iPhone", role: .destructive) {
+                Button("Disconnect photo sharing", role: .destructive) {
                     Task { await model.disconnect() }
                 }
             } message: {
-                Text("Sharing stops on this phone. Pictures already on Hearth stay there.")
+                Text(
+                    "Sharing stops on this device. Your dashboard and pictures already on Hearth stay in place."
+                )
             }
         }
         .tint(CompanionPalette.green(scheme))
         .task(id: phase) {
-            if phase == .active { await model.onActive() }
+            if phase == .active && !managedLifecycle { await model.onActive() }
             if phase == .background {
                 review = nil
                 if model.work == .syncing { model.cancel() }

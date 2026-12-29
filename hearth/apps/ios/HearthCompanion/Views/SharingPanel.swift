@@ -1,14 +1,19 @@
 import SwiftUI
 
-struct SharingPanel: View {
-    let model: FavouritesModel
-    let showEarlier: () -> Void
-    @Environment(\.openURL) private var openURL
-    @Environment(\.colorScheme) private var scheme
+extension FavouritesModel {
+    func sharingCaption(for origin: URL? = nil) -> String {
+        guard ready else { return "Unlock to check sharing" }
+        guard let phone else {
+            return origin == nil ? "Set up photo sharing separately" : "Set up photo sharing"
+        }
+        if let origin, origin != phone.origin { return "Connected to a different Hearth" }
+        if phone.pending != nil { return "Waiting for approval" }
+        return sharingStatus.title
+    }
 
-    private var status: (title: String, symbol: String) {
-        guard model.isEnabled else { return ("Sharing is off", "pause.circle") }
-        switch model.problem {
+    var sharingStatus: (title: String, symbol: String) {
+        guard isEnabled else { return ("Sharing is off", "pause.circle") }
+        switch problem {
         case .unavailable: return ("Waiting for Hearth", "wifi.slash")
         case .disabled: return ("Photos is off", "pause.circle")
         case .invalidPhoto: return ("Some photos are waiting", "icloud")
@@ -16,8 +21,16 @@ struct SharingPanel: View {
         case nil: return ("Sharing is on", "checkmark.circle.fill")
         }
     }
+}
+
+struct SharingPanel: View {
+    let model: FavouritesModel
+    let showEarlier: () -> Void
+    @Environment(\.openURL) private var openURL
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        let status = model.sharingStatus
         VStack(alignment: .leading, spacing: 10) {
             Text("Favourites").font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
             Label(status.title, systemImage: status.symbol)
@@ -65,7 +78,7 @@ struct SharingPanel: View {
         case .restricted:
             Text("Photos access is restricted").font(.headline)
             Text(
-                "This iPhone’s restrictions prevent sharing favourites. Pictures already in Hearth stay there."
+                "This device’s restrictions prevent sharing favourites. Pictures already in Hearth stay there."
             )
         case .limited, .denied:
             Text(model.access == .limited ? "Limited Photos access" : "Photos access is off").font(.headline)
@@ -89,7 +102,7 @@ struct SharingPanel: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("\(model.sharedCount)").font(.largeTitle.weight(.semibold))
-                    Text("Shared from this iPhone").font(.subheadline)
+                    Text("Shared from this \(HearthDevice.model)").font(.subheadline)
                 }
             }.accessibilityElement(children: .combine)
             if let progress = model.progress {

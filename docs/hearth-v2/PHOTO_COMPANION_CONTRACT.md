@@ -1,26 +1,33 @@
 # iPhone Favourites contract v1
 
-D-140 adds optional sharing from each separately approved iPhone. The [shared schemas](../../hearth/packages/shared/src/photo-companions.ts)
+D-140 adds optional sharing from each separately approved iPhone. D-142 also supports
+iPad using the same consent and limits. The [shared schemas](../../hearth/packages/shared/src/photo-companions.ts)
 and [examples](../../hearth/packages/shared/fixtures/photo-companion-v1.json) are tested by the
 server and the Swift client. See [device setup](../../hearth/apps/ios/README.md).
 
 ## Authority and consent
 
-- The native app accepts a trusted HTTPS origin without a path, credentials, query or fragment.
+- The native photo client accepts a trusted HTTPS origin without a path, credentials, query or fragment.
   It checks for private mode at `GET /api/v1/health` before pairing. No redirects, HTTP cookies,
-  Apple sign-in, screen bearer, Home Assistant token or web administrator session in the client.
+  Apple sign-in, screen bearer, Home Assistant token or web administrator session in this transport.
+  D-142 adds an independent [phone controller](PHONE_CONNECTIONS_CONTRACT.md) to the same app.
+  Its adult session never goes to these photo routes.
 - Each installation generates 32 random bytes and sends `Authorization: HearthPhoto hp_<base64url>`
   with no padding on the five native routes only. The credential is local to this phone’s
   Keychain and excluded from synchronisation. The server stores only its SHA-256 digest.
   Native requests reject mixed credentials and browser origins. Private deployments require
   an initialized home. Demo pairing data is separate, fictional and transient.
-- An existing adult approves the six letters in the web companion. Letters are a short-lived
+- An existing adult approves the six letters in the web or native companion. A connected
+  native controller can approve its own device after explicit confirmation for the same home.
+  The client passes those letters internally to the existing approval endpoint. Letters are a short-lived
   locator, never a bearer credential. **Copy letters** puts only the letters on this iPhone’s
   local pasteboard with the pairing expiry. Pending requests expire after five minutes or a server
   restart. Cap at 64 pending requests, 20 retained non-revoked approvals per home, 12 starts
   and 12 approval attempts per server-observed client address per five minutes, and 150 per
   action across addresses in that period.
-- Each active request checks the approving controller and adult membership. A grant can send
+- Each active request checks the approving controller and adult membership. Signing out the
+  approving session invalidates its photo grants. Grants approved elsewhere are unaffected.
+  A grant can send
   photos, update visibility of its own shares, check its state or disconnect itself. It cannot
   list or read a gallery, access an original, curate another phone’s photos, delete images,
   manage devices or control screens. Turning Photos off blocks the integration while retaining data.

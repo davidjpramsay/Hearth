@@ -8,10 +8,10 @@ enum SharingError: Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .address: "Enter the HTTPS address shown in Manage photos, without a page or password."
-        case .storage: "Unlock this iPhone and try again. Hearth couldn’t save your sharing settings."
+        case .storage: "Unlock this device and try again. Hearth couldn’t save your sharing settings."
         case .privateServer: "Use the address of your private Hearth. Sharing is unavailable on a demo."
         case .unavailable: "Can’t reach Hearth. Check your network and Hearth address, then try again."
-        case .expired: "This connection has ended. Connect this iPhone again to resume."
+        case .expired: "This connection has ended. Connect this device again to resume."
         case .disabled: "Photos is off in Hearth. An adult can turn it back on in Modules."
         case .rejected: "Hearth couldn’t accept that request. Check the server is up to date and try again."
         case .invalidPhoto: "A favourite isn’t available yet. Hearth will try it again."

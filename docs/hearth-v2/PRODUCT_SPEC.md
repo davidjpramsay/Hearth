@@ -1,5 +1,14 @@
 # Hearth v2 product specification
 
+## Native adult app (D-142)
+
+An adult can use the SwiftUI Hearth app on iPhone or iPad for Today, Calendar, Weather,
+Chores, the enabled family modules and administration. Keep web administration available.
+An existing owner can add this app as a separate phone for the same person without losing
+access. Household approval never opts an iPhone into sharing pictures. A photo-only user can
+still manage sharing without opening the household dashboard. No Apple account details are
+needed for this app. Calendar provider sign-in stays in the connected web app.
+
 ## Fitness demonstrations (D-129)
 
 Adults may attach one optional demonstration and written instructions to a reusable household

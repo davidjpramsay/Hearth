@@ -115,6 +115,14 @@ phone/iPad editors, draft conflict/unknown-outcome retry and existing auth/modul
 Source tests, hosted release, checked v34-to-v35 deployment and physical viewing remain separate.
 Do not change the existing HA weekday alarm as part of local implementation.
 
+## Native household dashboard (D-142)
+
+The existing SwiftUI app now includes an adult controller. Verify screens and commands in an
+isolated home, then check the signed upgrade, ordinary adult approval, household readback
+and opt-in Photos on each physical device independently. Keep web owner access available.
+Calendar provider setup remains web-based. Public iOS distribution and appliance provisioning
+remain separate work.
+
 ## iPhone Favourites (D-140)
 
 The optional iOS companion and private HTTPS photo routes share the existing Photos module.
@@ -816,7 +824,7 @@ credential hashes. Reminders now belong to Hearth and require no companion app.
   additional setup, credential and migration complexity
 - General conversational agent over the allowlisted command layer
 - Dedicated local-AI mini-PC
-- Full native iOS feature parity and retirement of the responsive companion
+- Evaluate remaining native feature gaps and iOS distribution while retaining the responsive companion
 - Multiple households/remote family sharing
 - Recipe/ingredient management
 - Advanced energy and home-status visualisations

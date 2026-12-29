@@ -1,5 +1,56 @@
 # Hearth v2 acceptance and definition of done
 
+## Native Hearth (D-142)
+
+Use a test home, fictional people and sample media for simulator checks. Keep all
+invitations, recovery links, signing details, real household content and addresses out of
+test reports. Record build, simulator, device installation and live approval separately.
+
+- A clean install offers a native dashboard connection or independent iPhone Favourites.
+  With a connected web owner, invite the same adult by six letters and approve the
+  matching name. Try an invalid code, cancelled request, cold launch, background return,
+  offline retry, expired invitation and revocation. A screen, demo, different household or
+  non-adult grant cannot enter a controller dashboard. A lost response must never trigger
+  an automatic owner replacement. Verify QR scanning separately on camera hardware.
+- Today, week and month, indoor and outdoor weather, chore completion, both routines,
+  household reminders, lists, meals, fitness, photos, home controls, games and NBA use the
+  household's existing data. Check tapped actions and undo by reading the result again.
+  The linked chore must update in both places. Rest days preserve a fitness streak.
+  NBA scores stay hidden until a game is chosen. Disabled modules and games stay out of
+  navigation and search. Re-enabling a module restores its prior data.
+- In iPad Month, check that a four-event day shows two titles, a remaining count of two
+  and all four events on selection. Compact widths use day markers with the same full list.
+- Check **More → Settings** on a small iPhone and on an iPad, including large text, dark
+  mode and keyboard dismissal. Check adult and owner boundaries, explicit confirmation of
+  sensitive changes and readable errors for missing providers. Initial calendar provider
+  sign-in and replacement remain in the web app.
+- Install over a signed Companion without removing it. Confirm that the existing photo
+  preference, permissions, history and Keychain grant survive separately from adult login.
+  Pairing a controller must never enable Photos. Test an opt-in sample favourite, unheart
+  and re-heart. A stopped, revoked or limited library must never publish new images.
+- Follow the [native build and contract checks](../../hearth/apps/ios/README.md#build-and-verify).
+  Run the iOS unit tests, a device Release build, the shared wire-model drift check,
+  and existing Hearth verification. The responsive web and TV clients remain supported.
+
+### Native verification on 29 December 2026
+
+- Test homes on iOS 26.5 simulators exercised six-letter invitation, adult approval, exchange,
+  relaunch and revocation. Checked Today, More, editing, settings, accessibility text sizes,
+  dark appearance and the iPad four-event day. Linked chores and routines agreed on completion
+  and undo. A grocery remained after its module was disabled and enabled again.
+- Upgraded a disposable iPhone 17e simulator from Companion 1.1 (3) to Hearth 2.0 (4).
+  An existing photo grant approved by a separate controller and its enabled preference
+  survived. One sample photo changed from visible to hidden to visible again. The test server
+  counted one upload and two visibility changes. Signing out of the dashboard left that
+  separately approved grant working after relaunch. A grant approved through the departing
+  session requires new approval. Tests cover both cases and interrupted verification.
+- On iPhone 17e and iPad (A16) simulators all 49 native tests passed.
+  The signed Release passed signature, entitlement,
+  background mode, permission and bundle identifier checks against the prior app. Verified
+  all 225 generated Swift models against the existing shared contract.
+- Simulator results do not establish physical dashboard sign-in, camera scanning, real
+  household data, photo permissions or iOS background scheduling. Record those separately.
+
 ## Retire manual family photo uploads (D-141)
 
 - **More → Manage photos** starts with **iPhone Favourites**. No browser photo picker or

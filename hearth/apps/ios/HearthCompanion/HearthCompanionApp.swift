@@ -6,9 +6,21 @@ import SwiftUI
 struct HearthCompanionApp: App {
     @UIApplicationDelegateAdaptor(CompanionDelegate.self) private var delegate
 
+    @ViewBuilder private var root: some View {
+        #if DEBUG
+            if PreviewHome.isFixture {
+                FavouritesScreen(model: delegate.model)
+            } else {
+                HearthRoot(favourites: delegate.model)
+            }
+        #else
+            HearthRoot(favourites: delegate.model)
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
-            FavouritesScreen(model: delegate.model)
+            root
                 .onChange(of: delegate.model.isEnabled, initial: true) { _, _ in
                     delegate.updateSharing()
                 }
@@ -45,6 +57,7 @@ final class CompanionDelegate: NSObject, UIApplicationDelegate {
         #if DEBUG
             if PreviewHome.isFixture { return true }
         #endif
+        PrivateClip.cleanup()
         registered = BGTaskScheduler.shared.register(
             forTaskWithIdentifier: Self.backgroundID, using: .main
         ) { [weak self] task in
