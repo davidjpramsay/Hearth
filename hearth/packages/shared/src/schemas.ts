@@ -410,7 +410,7 @@ export const PhotoSourceIndexStatusSchema = z.object({
   upload: PhotoUploadCapabilitySchema.default({
     enabled: false,
     maxFileBytes: MAX_PHOTO_UPLOAD_BYTES,
-    acceptedFormats: ['JPEG', 'PNG', 'HEIC', 'HEIF', 'TIFF', 'AVIF', 'WebP'],
+    acceptedFormats: [],
   }),
   folderImport: PhotoFolderImportStatusSchema.default({
     configured: false,

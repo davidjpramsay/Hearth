@@ -1352,17 +1352,11 @@ Favourites or Hidden; page through 48 at a time. Select page adds only the visib
 selection, which is retained across pages/filters. Normal controls and exact delete confirmation
 remain available. Optional folder details are collapsed unless there is an import error.
 
-Choose multiple files together, up to **25 MiB per photo** (D-124). There is no total batch-byte limit.
-The queue takes its limit from the server capability; ordinary settings show supported formats
-without the size-limit line. A rejected file still receives an actionable size error. Previously
-accepted larger photos remain readable. Two transfers overlap; the NAS prepares one uploaded image at a time. Progress separates
-Uploading from Preparing photo. Pause queue stops dispatch, not already-started commands. Continue
-resumes; Retry failed photos retains each failed file and original request ID, so a lost response
-can safely replay an already accepted upload. Pause remains in effect when retries are queued.
-Keep this page open; browser suspension, leaving/reloading or closing it is not durable background
-sync. Accepted photos remain on Hearth, while unsent files need choosing again after leaving. No
-photo bytes or upload secrets are persisted in the browser. Actual iPhone/Wi-Fi/NAS throughput
-must be measured separately from local fake-server queue and image-pipeline checks.
+Use **More → Manage photos → iPhone Favourites** to approve each iPhone (D-140, D-141).
+Start sharing in the native app and use **Earlier favourites** there for existing hearts.
+The old file picker, queue and manual API are retired. Reload an old web session if it still
+shows **Choose photos**. Existing managed pictures stay in place. No reimport is needed.
+A household without iPhone sharing can still use the optional read-only import folder.
 
 The committed Nginx upload-only location allows 25 MiB and a 300-second upstream read timeout;
 Fastify and the adapter enforce the same byte bound and retain 120-million input-pixel validation.
@@ -1370,7 +1364,7 @@ The front Synology HTTPS reverse proxy may also have a body/idle bound: verify t
 release time; do not silently change DSM/network configuration. New managed thumbnails use the
 smaller display derivative; existing masters/derivatives are neither replaced nor removed.
 
-- Adult phone uploads are the primary photo path. The server writes normalized managed masters to
+- iPhone Favourites is the phone sharing path. The server writes normalized managed masters to
   `/data/photo-uploads` and display/thumbnail WebPs to `/data/photo-derivatives`; both locations are
   inside the restricted `HEARTH_DATA_DIR` mount. The browser never supplies a server destination.
 - Include the complete host `HEARTH_DATA_DIR` in encrypted Synology Hyper Backup. The in-app online

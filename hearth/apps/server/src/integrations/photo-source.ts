@@ -28,9 +28,10 @@ export interface PhotoSourceIndexSnapshot {
   managedPhotoCount: number;
   importedPhotoCount: number;
   upload: {
-    enabled: boolean;
+    // Older controllers read this capability before enabling their file picker.
+    enabled: false;
     maxFileBytes: number;
-    acceptedFormats: ['JPEG', 'PNG', 'HEIC', 'HEIF', 'TIFF', 'AVIF', 'WebP'];
+    acceptedFormats: [];
   };
   folderImport: {
     configured: boolean;
@@ -300,9 +301,9 @@ function readyIndex(indexed: number, hidden = 0): PhotoSourceIndexSnapshot {
     managedPhotoCount: indexed,
     importedPhotoCount: 0,
     upload: {
-      enabled: true,
+      enabled: false,
       maxFileBytes: MAX_PHOTO_UPLOAD_BYTES,
-      acceptedFormats: ['JPEG', 'PNG', 'HEIC', 'HEIF', 'TIFF', 'AVIF', 'WebP'],
+      acceptedFormats: [],
     },
     folderImport: {
       configured: false,

@@ -806,22 +806,16 @@ for (const mode of ['paused', 'reduced motion'] as const) {
   });
 }
 
-test('@visual phone administration uploads and curates the private photo collection', async ({
+test('@visual phone administration opens with iPhone Favourites and curates existing photos', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/admin/photos');
   await expect(page.getByRole('heading', { name: 'Manage photos', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Choose photos' })).toBeFocused();
-  await expect(page.getByRole('heading', { name: 'Add photos' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'iPhone Favourites' })).toBeFocused();
+  await expect(page.locator('input[type=file]')).toHaveCount(0);
   await expect(page.getByText('Synology folder import', { exact: true })).toBeVisible();
   await expect(page.getByText('5 showing · 5 in Hearth · 0 imported')).toBeVisible();
-  await page.locator('input[type="file"]').setInputFiles({
-    name: 'family-photo.jpg',
-    mimeType: 'image/jpeg',
-    buffer: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
-  });
-  await expect(page.getByRole('status')).toContainText('1 photo added.');
   await expect(page.getByRole('heading', { name: 'Family photos' })).toBeVisible();
   await expect(page.getByText('5 showing', { exact: true })).toBeVisible();
   await expect(page.getByText('0 hidden', { exact: true })).toBeVisible();
@@ -853,9 +847,6 @@ test('@visual phone administration uploads and curates the private photo collect
     animations: 'disabled',
   });
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Choose photos' })).toBeFocused();
-  // Traverse both optional imports before the curation controls.
-  await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('button', { name: 'iPhone Favourites' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.photo-folder-options > summary')).toBeFocused();
@@ -910,7 +901,7 @@ test('@visual phone administration uploads and curates the private photo collect
   await expect(page.locator('[data-photo-id="photo_coastal_picnic"]')).toHaveCount(0);
 });
 
-test('phone administration explains an unavailable optional import without blocking uploads', async ({
+test('phone administration explains an unavailable optional import without blocking iPhone Favourites', async ({
   page,
 }) => {
   await page.route('**/api/v1/households/*/photo-source', async (route) => {
@@ -932,15 +923,14 @@ test('phone administration explains an unavailable optional import without block
     data.folderImport.configured = true;
     data.folderImport.status = 'unavailable';
     data.folderImport.message =
-      'Hearth cannot read the optional import folder right now; managed uploads still work.';
+      'Hearth cannot read the optional import folder right now. You can still share iPhone favourites.';
     await route.fulfill({ response, json: data });
   });
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/admin/photos');
-  await expect(page.getByRole('heading', { name: 'Add photos' })).toBeVisible();
   await expect(page.getByText(/cannot read the optional import folder right now/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Choose photos' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'iPhone Favourites' })).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Check folder' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText('/volume1');
   await expect(page.locator('body')).not.toContainText('/photos-source');

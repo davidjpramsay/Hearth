@@ -1,5 +1,20 @@
 # Hearth v2 acceptance and definition of done
 
+## Retire manual family photo uploads (D-141)
+
+- **More → Manage photos** starts with **iPhone Favourites**. No browser photo picker or
+  upload queue appears, including with no phones or with a legacy server capability.
+  On an empty library the page explains how to connect. Curation stays available for
+  existing photos, including hidden pictures and read-only folder imports.
+- The retired household upload URL accepts no pictures. An adult session cannot submit
+  an image to the native endpoint. Verify a separately approved phone can still send
+  one JPEG and retry it with one receipt. Reject oversize bodies above 25 MiB. Duplicate
+  native content cannot take over an existing household-managed picture.
+- On 29 December 2026, the two retired-route assertions failed against the old endpoint
+  (HTTP 200) and passed after removal. The focused runs passed 79 server tests, 14
+  management component tests and 16 browser checks. These use fixtures. Real library
+  sharing, device scheduling and household TV confirmation remain separate.
+
 ## iPhone Favourites (D-140)
 
 [Setup and Xcode commands](../../hearth/apps/ios/README.md) · [Photo contract](PHOTO_COMPANION_CONTRACT.md)
@@ -5407,12 +5422,10 @@ live-system commissioning tasks requiring owner approval.
   (D-094) requests screen retention only while Hearth is resumed and releases it on pause; it does
   not disable manual or Home Assistant standby.
 - Missing/corrupt photos fail gracefully.
-- An authenticated adult can choose multiple supported phone photos without first configuring a
-  shared folder. Each image is capped at 25 MB, decoded server-side, orientation-corrected and
-  stored with opaque paths; duplicate content is reported without creating another asset. A child,
-  television credential, invalid format and duplicate request ID cannot create an unintended write.
-- A batch may partially succeed and reports added, duplicate and failed counts. Client filenames,
-  original bytes and private paths do not enter browser-safe responses, receipts, audits or logs.
+- An adult can approve an iPhone without configuring a shared folder. Only the approved
+  iPhone grant accepts a JPEG up to 25 MiB. Duplicate requests and duplicate content must
+  not create extra assets. No image bytes, client filenames or private paths enter command
+  replies, receipts, audits or logs. Adult controllers cannot upload files directly.
 - An authenticated adult can favourite, unfavourite, hide and restore an indexed photo using touch
   or D-pad only. Commands are validated, idempotent and audited; a hidden photo disappears from
   Today, the gallery and ambient mode without deleting its index or original.
@@ -5430,10 +5443,10 @@ live-system commissioning tasks requiring owner approval.
 - Confirmation retains the exact requested photos across source refreshes, defaults to **Keep
   photos**, and blocks repeated submission while pending. Cancel performs no command and restores
   the opener. Success refreshes the library, gallery, Today and activity, restoring a surviving card
-  or selection control. Failed/partial deletion retains affected photos and reports a retryable result.
+  or selection control, or iPhone Favourites when empty. Failed deletions retain affected photos and report a retryable result.
 - Phone More exposes **Photos** at `/photos` and a separately labelled, visually prominent
-  **Manage photos** action at `/admin/photos`. The latter opens the phone upload/curation surface,
-  including **Add photos**, and its Back control returns to More when opened there (or to the
+  **Manage photos** action at `/admin/photos`. The latter opens iPhone approval and curation.
+  Its Back control returns to More when opened there (or to the
   settings overview when opened from that overview). Hearth settings also
   places Manage photos first under Family content rather than hiding it behind a generic household row.
 - More and the Hearth settings root use compact title-only navigation rows with slightly squared joined

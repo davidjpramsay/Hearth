@@ -1,8 +1,20 @@
 # Hearth v2 decision record
 
+## D-141 — Retire manual family photo uploads
+
+- 29 December 2026. The household chose iPhone Favourites as the phone sharing workflow.
+  This supersedes the browser picker and queue in D-052 and D-122. D-124's 25 MiB bound
+  still applies to each JPEG sent by the separately approved native app.
+- Remove the browser upload command and its large-body proxy exception. Old clients see the
+  upload capability disabled. The adult page keeps phone approval, the optional read-only
+  folder import, gallery management and explicit deletion. Profile photos are independent.
+- The change applies before pairing and after disconnect. It neither grants access to Apple
+  Photos nor changes any existing photo, ownership, visibility, grant, audit or receipt.
+  Previously uploaded pictures stay household-managed even if a phone sends the same image.
+
 ## D-140 — Optional iPhone Favourites in Hearth Companion
 
-- Date 2026-12-28. Local work only. Release and household setup require separate approval.
+- Date 2026-12-28. Release and household opt-in are separate decisions.
 - An adult can choose future favourite photos on their own iPhone instead of selecting files
   one at a time. Sharing starts off. Earlier favourites require a separate choice. The native
   app filters on the phone and sends one still JPEG at a time to Hearth's managed photo store.
@@ -18,7 +30,7 @@
   starts with sharing off. iOS decides when background processing runs.
 - A successful full read reconciles hearts on this phone’s previous uploads. Removing a heart
   hides its share. Restoring the heart can restore it without another upload. A second phone’s
-  visible share still counts. Manual uploads and adult hide or unhide actions take precedence.
+  visible share still counts. Existing manual uploads and adult hide or unhide actions take precedence.
   Failed reads, permission loss, pause and disconnect leave the gallery alone. No Apple edits,
   automatic photo deletion or retroactive change to manually managed pictures.
 

@@ -268,7 +268,8 @@ Can understand the current household state and use clearly exposed room controls
 
 ### 7. Photos and ambient display
 
-- Let an authenticated adult choose one or more family photos directly from the phone companion.
+- Let each adult opt in to sharing iPhone Favourites from Hearth Companion. An adult controller
+  approves each iPhone separately. Retire manual web uploads and keep existing photos (D-141).
   Hearth stores bounded, orientation-correct managed masters and display derivatives in its private
   Synology data directory. A separately approved read-only Synology folder may bulk-import an
   existing collection, but is not required for normal use.
@@ -308,10 +309,10 @@ can choose a portrait or landscape image in People, directly drag and pinch/scro
 replace it later or restore the member's original avatar. Hearth keeps only a bounded local
 derivative; it does not retain or expose the selected original file.
 
-Adults can add files directly or opt in to **iPhone Favourites** separately on each iPhone (D-140).
+An adult starts **iPhone Favourites** on each participating iPhone (D-140, D-141).
 A heart added in Apple Photos after starting sharing can put a still on the family screens.
 Earlier favourites remain private until selected and confirmed. Removing a heart hides that phone’s
-share at the next successful check. An independent share or manually added copy can remain visible.
+share at the next successful check. An independent share or existing manually added copy can remain visible.
 A manual hide or unhide in Hearth takes precedence. The original photo always stays untouched.
 
 The Hearth server never browses a personal library, accepts Apple shared-album links or stores the

@@ -98,19 +98,15 @@ controller session, Home Assistant access or screen identity. It uses the existi
 photo store, content deduplication, realtime refresh, module checks and audit trail.
 The archived Apple Reminders project stays outside all active builds.
 
-## Photo management and bounded uploads (D-122/D-124)
+## Photo management and bounded transfers (D-122, D-124, D-140, D-141)
 
-The existing adult-only raw-image command keeps its typed response, actor validation, receipts,
-audit, private storage and imported-original protections. A shared 25 MiB byte constant and the
-advertised capability govern Fastify/provider/client limits. Only the two exact browser and native
-photo upload paths get the matching Nginx body bound and 300-second upstream timeout. Other API
-limits remain. The appropriate controller or photo grant is checked before buffering the image
-and again before mutation. Mixed-cookie screen retirement is preserved. The same-origin
-XHR adapter validates the same DTO/errors and reports upload bytes separately from preparation.
-A page-local external-store queue has at most two transfers, stable File/request IDs for retries,
-pause/resume and no new dispatch after unmount. No file bytes/queue go to persistent browser storage;
-accepted File references are released. Unfinished uploads/retries register with the existing draft
-navigation/release guard. Gallery filters/pages/selection are derived from the canonical source read.
+Only `POST /api/v1/photo-companion/uploads` receives the 25 MiB photo body allowance and
+300-second proxy read timeout. Fastify checks the grant and JPEG type before buffering and
+rechecks the grant before mutation. The provider validates image bytes before decoding.
+The browser file picker, upload client, queue and household upload route have been retired.
+Old clients get a disabled upload capability with no accepted formats. Approved controllers
+still manage sharing grants and curate the collection. Gallery filters, pages and selection
+derive from the current source read. The optional folder import remains read-only.
 
 The provider chains its upload promise before awaiting, preserving FIFO through failed jobs and
 preventing multiple waiters from decoding concurrently. Canonical 7680px master encoding/hash is
@@ -591,9 +587,8 @@ summaries and stable family-safe API errors. The implemented routes are:
   save commands, and an idempotent removal command for the bounded Home Assistant mapping workflow
 - `POST /api/v1/households/:id/assist/day-summary` and `/assist/chore-completions` for Home Assistant Assist
 - `GET /api/v1/households/:id/photos` for the private, path-safe photo collection and its display/thumbnail derivatives
-- adult-only, idempotent `POST /api/v1/households/:id/photo-uploads` with one raw supported image,
-  `X-Hearth-Request-Id` and optional capture timestamp; the server authenticates the companion,
-  validates/decode-bounds the image, normalizes it locally and returns no storage path or filename
+- `POST /api/v1/photo-companion/uploads` for a paired iPhone's idempotent transfer of one
+  JPEG. See the [native grant and visibility contract](PHOTO_COMPANION_CONTRACT.md).
 - adult-only `GET /api/v1/households/:id/photo-source` and idempotent
   `POST /api/v1/households/:id/photo-source/refreshes` for aggregate managed/import status and
   manual checks of the optional read-only folder import
@@ -627,8 +622,8 @@ flag. `TodaySummary` may include one nullable same-origin photo derivative, fami
 alternative text and the normalized `portrait | landscape | square` orientation required for
 deterministic television composition. Phase 7 now selects that preview through the
 same injected photo-source adapter as the Photos gallery; demo mode returns
-fictional bundled derivatives. Private mode always constructs the managed Synology adapter. Adult
-uploads are normalized to a private master plus bounded WebP display/thumbnail derivatives under
+fictional bundled derivatives. Private mode always constructs the managed Synology adapter. Shared
+iPhone photos are normalized to a private master plus bounded WebP display/thumbnail derivatives under
 `/data`, deduplicated by content hash and recorded with an opaque asset ID. The optional read-only
 folder import activates only when its server environment path is configured; it ignores symlinks,
 incrementally fingerprints files, applies EXIF orientation and preserves its last safe index if the

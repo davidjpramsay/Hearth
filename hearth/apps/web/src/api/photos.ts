@@ -13,11 +13,9 @@ import {
   type PhotoDeletionCommandResult,
   type PhotoSourceIndexStatus,
   type PhotoSourceRefreshResult,
-  type PhotoUploadResult,
 } from '@hearth/shared';
 
 import { demoAdminHeaders, householdApiBase, request } from './core';
-import { sendPhotoUpload, type PhotoUploadProgress } from './photoUpload';
 
 export const photosApi = {
   getPhotoCompanions: () =>
@@ -56,27 +54,6 @@ export const photosApi = {
       },
       120_000,
     ),
-  uploadPhoto: (
-    file: File,
-    requestId: string,
-    onProgress?: (progress: PhotoUploadProgress) => void,
-  ): Promise<PhotoUploadResult> => {
-    const capturedAt =
-      Number.isFinite(file.lastModified) && file.lastModified > 0
-        ? new Date(file.lastModified).toISOString()
-        : null;
-    return sendPhotoUpload(
-      `${householdApiBase()}/photo-uploads`,
-      file,
-      {
-        ...demoAdminHeaders,
-        'Content-Type': photoMimeType(file),
-        'X-Hearth-Request-Id': requestId,
-        ...(capturedAt === null ? {} : { 'X-Hearth-Photo-Captured-At': capturedAt }),
-      },
-      onProgress,
-    );
-  },
   updatePhotoCuration: (
     assetId: string,
     action: PhotoCurationAction,
@@ -102,26 +79,3 @@ export const photosApi = {
       },
     ),
 };
-
-const PHOTO_MIME_BY_EXTENSION: Record<string, string> = {
-  avif: 'image/avif',
-  heic: 'image/heic',
-  heif: 'image/heif',
-  jpeg: 'image/jpeg',
-  jpg: 'image/jpeg',
-  png: 'image/png',
-  tif: 'image/tiff',
-  tiff: 'image/tiff',
-  webp: 'image/webp',
-};
-
-function photoMimeType(file: File): string {
-  const normalized = file.type.trim().toLowerCase();
-  if (normalized.startsWith('image/')) return normalized;
-  const extension = file.name.split('.').at(-1)?.toLowerCase() ?? '';
-  const inferred = PHOTO_MIME_BY_EXTENSION[extension];
-  if (inferred === undefined) {
-    throw new Error('Choose a JPEG, PNG, HEIC, HEIF, TIFF, AVIF or WebP photo.');
-  }
-  return inferred;
-}

@@ -215,6 +215,11 @@ test('missing data, failures, stale cache, blocked storage and changed word list
   context,
   request,
 }) => {
+  // Test the real retry button in isolation. The initial live catch-up can
+  // otherwise restore the list between removing the fixture and clicking.
+  await page.route('**/api/v1/households/*/events', (route) => route.fulfill({ status: 204 }), {
+    times: 1,
+  });
   await page.route('**/games/word-guess', (route) =>
     route.request().resourceType() === 'document'
       ? route.continue()

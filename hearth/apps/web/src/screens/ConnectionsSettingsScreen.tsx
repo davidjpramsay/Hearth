@@ -102,7 +102,7 @@ export function ConnectionsSettingsScreen() {
                 icon="image"
                 label="Family photos"
                 to="/admin/photos"
-                description="Add photos from your phone. A NAS photo library connection is optional."
+                description="Share iPhone Favourites or import photos from a Synology folder."
                 status={
                   <Badge
                     text={
@@ -112,7 +112,7 @@ export function ConnectionsSettingsScreen() {
                           ? 'Checking…'
                           : photos.data?.visiblePhotoCount
                             ? `${photos.data.visiblePhotoCount} photos`
-                            : 'Add photos'
+                            : 'Set up'
                     }
                   />
                 }

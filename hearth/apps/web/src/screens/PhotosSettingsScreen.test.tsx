@@ -146,6 +146,17 @@ afterEach(() => {
 });
 
 describe('photo removal', () => {
+  it('keeps legacy photos manageable without a picker even with older server capabilities', async () => {
+    await renderScreen();
+    expect(screen.getByRole('button', { name: 'iPhone Favourites' })).toHaveAttribute(
+      'data-focus-entry',
+      'true',
+    );
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Choose photos' })).toBeNull();
+    expect(screen.getByRole('button', { name: `Hide photo: ${upload.alt}` })).toBeEnabled();
+  });
+
   it('shows compact whole-thumbnail selection and no competing curation buttons', async () => {
     const user = userEvent.setup();
     await renderScreen();
@@ -177,7 +188,7 @@ describe('photo removal', () => {
     }));
     // Test selection state, not JSDOM's expensive accessible-name walk over 100 normal cards.
     // The real browser suite separately opens the full hundred-photo library before selecting.
-    photos = [];
+    photos = [upload];
     const client = await renderScreen();
     await user.click(screen.getByRole('button', { name: 'Select photos' }));
     photos = hundred;
@@ -403,8 +414,10 @@ describe('photo removal', () => {
     await user.click(screen.getByRole('button', { name: 'Delete permanently' }));
     await screen.findByText('No photos yet.');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(screen.getByRole('button', { name: 'Select photos' })).toHaveFocus();
-    expect(screen.getByRole('button', { name: 'Choose photos' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Select photos' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'iPhone Favourites' })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Choose photos' })).toBeNull();
+    expect(document.querySelector('input[type="file"]')).toBeNull();
     expect(screen.getByRole('link', { name: 'View family photos' })).toBeVisible();
   });
 });

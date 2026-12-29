@@ -38,8 +38,8 @@ for (const width of [320, 390, 1280]) {
     await expect(page.getByRole('heading', { name: 'Manage photos' })).toBeVisible();
     const panel = page.getByRole('button', { name: 'iPhone Favourites' });
     await expect(panel).toHaveAttribute('aria-expanded', 'false');
-    await page.getByRole('button', { name: 'Choose photos' }).focus();
-    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('input[type=file]')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Choose photos' })).toHaveCount(0);
     await expect(panel).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(panel).toHaveAttribute('aria-expanded', 'true');

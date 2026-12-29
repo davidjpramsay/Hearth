@@ -683,22 +683,13 @@ Imported-original protection, cancellation and partial-failure behavior remain u
   turn or reset rotation; normal 45-second playback can move past a failed photo. Pause and
   reduced motion remain static, with manual selection/exit available. No hidden-page retry loop.
 - Photo storage/import errors should never reveal filesystem paths or technical details to the household.
-- Phone-first Photos administration begins with **Add photos**, opens the native
-  multi-select photo picker and reports added, duplicate and failed counts without sending client
-  filenames to the server. D-124 restores a 25 MB per-photo limit, supplied by the server capability;
-  omit routine limit text in settings and show size guidance only for a rejected file. There is no
-  aggregate batch-byte limit. Two transfers may overlap while the server serializes
-  expensive preparation. A bounded-height queue distinguishes byte-transfer percentage from
-  Preparing photo, counts added/duplicate/failed results, pauses new dispatch while current photos
-  finish, and retries failures with their original file/request ID. Accepted files release their
-  browser File references. Keep queued/failed retries in page memory only, warn before leaving and
-  suppress automatic release reloads while unfinished work exists. No background uploader or new
-  permission. The optional folder-import details are collapsed unless unavailable.
-- Phone navigation names the two photo intents explicitly: **Photos** opens the gallery
-  and ambient display, while a direct **Manage photos** row under Manage Hearth opens upload,
-  curation and removal. Adults should not have to enter the display gallery to discover the upload
-  surface. Its row, text and icon use the same colours as peer settings in light and dark themes;
-  photo management has no special purple emphasis.
+- In **More → Manage photos**, the first control is **iPhone Favourites**. Leave the optional
+  folder details collapsed unless the import is unavailable. No manual picker, batch queue
+  or upload prompts remain, even when all phones are disconnected (D-141). For an empty
+  collection, explain where to connect an iPhone and omit selection controls and filters.
+  Keep the filters when just the current filter has no results.
+- **Photos** opens the gallery and ambient display. **Manage photos** opens iPhone approval,
+  curation and removal using the same colours as peer settings in light and dark themes.
 - The same surface shows orientation-safe thumbnails, capture date when available and clear
   Favourite, Hide and Restore actions. Each managed-upload card also exposes **Delete** directly;
   adults should not need to discover selection mode to remove one photo. **Select photos** supports
@@ -710,9 +701,9 @@ Imported-original protection, cancellation and partial-failure behavior remain u
   must be removed from the approved Synology folder and followed by **Check folder**, or hidden in
   Hearth. Confirmation freezes the exact requested photos even if the library refreshes. Cancel
   makes no deletion request; successful removal refreshes the gallery, Today and activity and returns
-  focus to a surviving card or the selection control. Partial failures retain their photos and report
+  focus to a surviving card, the selection control or **iPhone Favourites** when empty. Partial failures retain their photos and report
   that they need another try. Every action is D-pad reachable. The optional
-  Synology folder-import row is secondary and absent as a prerequisite for normal phone uploads.
+  Synology folder import is independent of iPhone sharing.
 
 ### Games → Connections
 

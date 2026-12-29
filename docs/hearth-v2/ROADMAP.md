@@ -120,13 +120,13 @@ Do not change the existing HA weekday alarm as part of local implementation.
 The optional iOS companion and private HTTPS photo routes share the existing Photos module.
 Local and simulator checks are separate from release approval, signed iPhone installation,
 overnight background delivery and household TV confirmation. Verify each phone independently.
-The web upload flow remains available to every installation.
+D-141 retires the web file picker and manual upload endpoint. Keep adult web approval,
+curation, previously uploaded pictures and the optional read-only folder import.
 
-## Photo management and uploads (D-122)
+## Photo management (D-122, D-141)
 
 Verify compact/paged normal and selection grids, filters/retained selections, safe exact deletion,
-25 MiB/decoded-pixel bounds (D-124), bounded FIFO processing, two-transfer progress/pause/retry and draft
-protection. Preserve master hashes and existing files. Record local evidence separately from hosted
+the 25 MiB and decoded-pixel bounds (D-124), serial preparation and native replay safety. Preserve master hashes and existing files. Record local evidence separately from hosted
 checks, private deployment, physical phone throughput and any front-proxy limit verification.
 
 ## iPhone/iPad installed web companion (D-121)
@@ -709,7 +709,7 @@ slideshow, immediate remote exit, cached-source states and corrupt-image fallbac
 Today preview independently advances at a calm five-minute visible-screen cadence, uses the next
 asset's normalized orientation to recompute its bounded composition, and shares the display-session
 Pause/Resume state with Photos; hidden and reduced-motion displays remain static. The private
-server now includes direct adult companion uploads into private managed Synology storage, decoded
+server supports approved iPhone sharing into private managed Synology storage, decoded
 format/size checks, content-hash deduplication, orientation-correct managed/display/thumbnail WebPs,
 opaque immutable asset routes, and an optional read-only Synology-folder bulk importer with
 incremental fingerprinting and adult-only audited checks. Admin shows aggregate managed/import

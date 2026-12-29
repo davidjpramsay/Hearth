@@ -198,7 +198,6 @@ import {
   PhotoGallerySchema,
   PhotoSourceIndexStatusSchema,
   PhotoSourceRefreshResultSchema,
-  PhotoUploadResultSchema,
   RefreshPhotoSourceRequestSchema,
   ReminderOverviewSchema,
   ReminderCommandResultSchema,
@@ -229,7 +228,6 @@ import {
   SetReminderCompletionRequestSchema,
   SystemBackupCommandResultSchema,
   SystemStatusSchema,
-  TimestampSchema,
   TodayConfigurationCommandResultSchema,
   TodayConfigurationSchema,
   TvDeviceSessionSchema,
@@ -347,22 +345,8 @@ const PhotoUploadHeadersSchema = z
   .object({
     'content-type': z.string().min(1).max(100),
     'x-hearth-request-id': OpaqueIdSchema,
-    'x-hearth-photo-captured-at': TimestampSchema.optional(),
   })
   .passthrough();
-const PHOTO_UPLOAD_MIME_TYPES = new Set([
-  'image/avif',
-  'image/heic',
-  'image/heif',
-  'image/jpeg',
-  'image/jpg',
-  'image/png',
-  'image/tif',
-  'image/tiff',
-  'image/webp',
-  'image/x-heic',
-  'image/x-heif',
-]);
 const PairingParamsSchema = z.object({ pairingId: OpaqueIdSchema });
 const ReminderParamsSchema = HouseholdParamsSchema.extend({
   reminderId: OpaqueIdSchema,
@@ -601,7 +585,7 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
   server.addContentTypeParser('video/mp4', { parseAs: 'buffer' }, (_request, body, done) =>
     done(null, body),
   );
-  server.addContentTypeParser(/^image\/.*/i, { parseAs: 'buffer' }, (_request, body, done) => {
+  server.addContentTypeParser('image/jpeg', { parseAs: 'buffer' }, (_request, body, done) => {
     done(null, body);
   });
 
@@ -3241,74 +3225,6 @@ export function buildServer(options: BuildServerOptions = {}): FastifyInstance {
       return result;
     });
   });
-
-  server.post(
-    '/api/v1/households/:householdId/photo-uploads',
-    {
-      bodyLimit: MAX_MANAGED_PHOTO_BYTES,
-      onRequest: async (request, reply) => {
-        // Reject before allocating the larger raw-image body. Global checks still run again.
-        retireRetainedScreenSession(request, reply);
-        const params = parse(HouseholdParamsSchema, request.params, reply);
-        if (params === null) return reply;
-        await run(reply, async () => {
-          if (
-            typeof request.headers.authorization === 'string' &&
-            /^\s*HearthAutomation(?:\s|$)/i.test(request.headers.authorization)
-          )
-            throw new RepositoryError(
-              'FORBIDDEN',
-              'Home Assistant may use only its dedicated Hearth bridge endpoints.',
-            );
-          assertControllerRequest(request.headers);
-          const actor = commandActor(request.headers, options, adminRepository);
-          if (actor.type !== 'member' || actor.source !== 'companion')
-            throw new RepositoryError(
-              'FORBIDDEN',
-              'Only an adult using the companion can add family photos.',
-            );
-          await adminRepository.getOverview(params.householdId, actor.id);
-        });
-        if (reply.sent) return reply;
-      },
-    },
-    async (request, reply) => {
-      const params = parse(HouseholdParamsSchema, request.params, reply);
-      const headers = parse(PhotoUploadHeadersSchema, request.headers, reply);
-      if (params === null || headers === null) return reply;
-      const mimeType = headers['content-type'].split(';', 1)[0]!.trim().toLowerCase();
-      if (!PHOTO_UPLOAD_MIME_TYPES.has(mimeType) || !Buffer.isBuffer(request.body)) {
-        return reply.status(400).send(
-          ApiErrorSchema.parse({
-            error: {
-              code: 'VALIDATION_ERROR',
-              message: 'Choose a supported family photo up to 25 MB.',
-              retryable: false,
-              requestId: headers['x-hearth-request-id'],
-            },
-          }),
-        );
-      }
-      return run(reply, async () => {
-        const actor = commandActor(request.headers, options, adminRepository);
-        await adminRepository.getOverview(params.householdId, actor.id);
-        const result = PhotoUploadResultSchema.parse(
-          await photoRepository.uploadPhoto(
-            params.householdId,
-            {
-              bytes: request.body as Buffer,
-              mimeType,
-              capturedAt: headers['x-hearth-photo-captured-at'] ?? null,
-            },
-            headers['x-hearth-request-id'],
-            actor,
-          ),
-        );
-        realtime.publish(params.householdId, 'photos.changed', result.photo.id);
-        return result;
-      });
-    },
-  );
 
   server.post(
     '/api/v1/households/:householdId/photo-assets/:assetId/curation-actions',

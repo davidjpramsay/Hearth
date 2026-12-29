@@ -802,9 +802,9 @@ export class SynologyFolderPhotoSourceProvider implements PhotoSourceProvider {
       managedPhotoCount: row.managed ?? 0,
       importedPhotoCount,
       upload: {
-        enabled: true,
+        enabled: false,
         maxFileBytes: MAX_MANAGED_PHOTO_BYTES,
-        acceptedFormats: ['JPEG', 'PNG', 'HEIC', 'HEIF', 'TIFF', 'AVIF', 'WebP'],
+        acceptedFormats: [],
       },
       folderImport: {
         configured: this.configuration.sourceDirectory !== null,
@@ -1132,7 +1132,7 @@ function sourceSummary(source: PhotoSourceRow | null, visibleCount: number): Pho
     message:
       source?.status === 'ready'
         ? `${visibleCount} approved ${visibleCount === 1 ? 'photo is' : 'photos are'} stored privately on this Hearth.`
-        : 'Private photo storage is ready for uploads.',
+        : 'Private photo storage is ready.',
   };
 }
 
@@ -1143,7 +1143,7 @@ function folderImportMessage(
 ): string {
   if (!configured) return 'Optional Synology folder import is not connected.';
   if (status === 'unavailable') {
-    return 'Hearth cannot read the optional import folder right now; managed uploads still work.';
+    return 'Hearth cannot read the optional import folder right now. You can still share iPhone favourites.';
   }
   if (status === 'ready') {
     return `${importedPhotoCount} ${importedPhotoCount === 1 ? 'photo has' : 'photos have'} been imported from the optional folder.`;

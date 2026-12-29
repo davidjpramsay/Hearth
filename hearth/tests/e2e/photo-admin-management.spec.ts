@@ -4,6 +4,9 @@ import { expect, test } from '@playwright/test';
 test.beforeEach(async ({ request }) => {
   expect((await request.post('http://127.0.0.1:4310/api/v1/demo/reset')).ok()).toBe(true);
 });
+test.afterEach(async ({ page }) => {
+  await page.unrouteAll({ behavior: 'wait' });
+});
 for (const profile of [
   { name: 'phone', width: 390, height: 844 },
   { name: 'narrow phone', width: 320, height: 700 },
@@ -41,7 +44,7 @@ for (const profile of [
       await expect(page.locator('vite-error-overlay')).toHaveCount(0);
       await expect(page.getByText(/MB per photo/)).toHaveCount(0);
       if (profile.name === 'phone' && theme === 'light')
-        await page.screenshot({ path: info.outputPath('photo-upload-settings.png') });
+        await page.screenshot({ path: info.outputPath('photo-library-settings.png') });
       const cards = page.locator('.photo-curation-card');
       await expect(cards).toHaveCount(48);
       await cards.first().scrollIntoViewIfNeeded();
@@ -91,62 +94,35 @@ for (const profile of [
     });
   }
 
-test('batch queue overlaps transfers, pauses future photos and retries only an ambiguous failure', async ({
+test('a fresh photo library needs no file picker and returns to iPhone sharing after navigation', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  const requests: Array<{ id: string; body: string | null }> = [];
-  let failedId: string | null = null;
-  let replayed = false;
-  const attempts = new Map<string, number>();
-  await page.route('**/api/v1/households/*/photo-uploads', async (route) => {
-    const id = route.request().headers()['x-hearth-request-id']!;
-    requests.push({ id, body: route.request().postData() });
-    const count = (attempts.get(id) ?? 0) + 1;
-    attempts.set(id, count);
-    if (requests.length <= 2) await gate;
-    if (attempts.size === 3 && count === 1 && failedId === null) {
-      failedId = id;
-      // Accept the command, then lose its response; exact retry must not duplicate it.
-      const accepted = await route.fetch();
-      expect((await accepted.json()).replayed).toBe(false);
-      await route.abort();
-    } else if (id === failedId) {
-      const replay = await route.fetch();
-      replayed = (await replay.json()).replayed;
-      await route.fulfill({ response: replay });
-    } else await route.continue();
+  await page.route('**/api/v1/households/*/photo-source', async (route) => {
+    const response = await route.fetch();
+    const source = await response.json();
+    source.photos = [];
+    source.indexedFileCount = source.managedPhotoCount = 0;
+    source.collection.photoCount = source.visiblePhotoCount = 0;
+    source.hiddenPhotoCount = 0;
+    await route.fulfill({ response, json: source });
   });
   await page.goto('/admin/photos');
-  await expect(page.getByText(/MB per photo/)).toHaveCount(0);
-  await page.locator('input[type=file]').setInputFiles(
-    [1, 2, 3, 4].map((i) => ({
-      name: `Local photo ${i}.jpg`,
-      mimeType: 'image/jpeg',
-      buffer: Buffer.from(`photo-${i}`),
-    })),
-  );
-  await expect.poll(() => requests.length).toBe(2);
-  await page.getByRole('button', { name: 'Pause queue' }).click();
-  release();
-  await expect(
-    page.getByRole('status').filter({ hasText: '2 of 4 photos finished · paused' }),
-  ).toBeVisible();
-  expect(requests).toHaveLength(2);
-  await page.screenshot({ path: test.info().outputPath('photo-upload-queue.png') });
-  await page.getByRole('button', { name: 'Continue uploading' }).click();
-  await expect(page.getByRole('button', { name: 'Retry failed photos' })).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: '3 photos added.' })).toBeVisible();
-  await page.getByRole('button', { name: 'Retry failed photos' }).click();
-  await expect(page.getByRole('status').filter({ hasText: '4 photos added.' })).toBeVisible();
-  expect(requests).toHaveLength(5);
-  const failed = requests.filter((item) => item.id === failedId);
-  expect(replayed).toBe(true);
-  expect(failed).toHaveLength(2);
-  expect(failed[0]).toEqual(failed[1]);
-  expect(JSON.stringify(requests)).not.toContain('Local photo');
+  await expect(page.getByText('No photos yet.')).toBeVisible();
+  const favourites = page.getByRole('button', { name: 'iPhone Favourites' });
+  await expect(favourites).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Choose photos' })).toHaveCount(0);
+  await expect(page.locator('input[type=file]')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Six letters from Hearth Companion')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(favourites).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('link', { name: 'View family photos' }).focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('button', { name: 'Select photos', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Filter photos' })).toHaveCount(0);
+  await expect(page.locator('.photo-folder-options > summary')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(favourites).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Photo uploads' })).toHaveCount(0);
 });

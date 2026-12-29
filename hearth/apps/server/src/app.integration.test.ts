@@ -1247,7 +1247,35 @@ describe('Hearth v2 API', () => {
     expect(missingDerivative.json().error.code).toBe('NOT_FOUND');
   });
 
-  it('rejects non-adult photo uploads before parsing their larger image body', async () => {
+  it('retires the manual upload route for every actor and preserves the photo library', async () => {
+    const app = server();
+    const base = '/api/v1/households/household_hearth_demo';
+    const read = () =>
+      app.inject({
+        url: base + '/photo-source',
+        headers: { 'x-hearth-demo-actor': 'member_maya' },
+      });
+    const before = (await read()).json();
+    expect(before.photos.length).toBeGreaterThan(0);
+    for (const actor of ['member_maya', 'member_ezra', 'service_test', 'device_screen']) {
+      const result = await app.inject({
+        method: 'POST',
+        url: base + '/photo-uploads',
+        headers: {
+          'x-hearth-demo-actor': actor,
+          'content-type': 'image/jpeg',
+          'x-hearth-request-id': 'request_retired_upload',
+        },
+        payload: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
+      });
+      expect(result.statusCode).toBe(404);
+    }
+    const after = (await read()).json();
+    expect(after.upload).toMatchObject({ enabled: false, acceptedFormats: [] });
+    expect(after.photos).toEqual(before.photos);
+  });
+
+  it('blocks browser sessions before parsing a native photo body', async () => {
     const app = server();
     let parsedBodies = 0;
     app.addContentTypeParser(
@@ -1258,89 +1286,20 @@ describe('Hearth v2 API', () => {
         done(null, body);
       },
     );
-    const url = '/api/v1/households/household_hearth_demo/photo-uploads';
-    const headers = {
-      'content-type': 'image/x-hearth-upload-probe',
-      'x-hearth-request-id': 'request_photo_early_gate',
-    };
-    for (const actor of ['member_ezra', 'service_test', 'device_screen']) {
-      const response = await app.inject({
+    for (const actor of ['member_maya', 'member_ezra', 'service_test', 'device_screen']) {
+      const result = await app.inject({
         method: 'POST',
-        url,
-        headers: { ...headers, 'x-hearth-demo-actor': actor },
+        url: '/api/v1/photo-companion/uploads',
+        headers: {
+          'x-hearth-demo-actor': actor,
+          'content-type': 'image/x-hearth-upload-probe',
+          'x-hearth-request-id': 'request_photo_early_gate',
+        },
         payload: 'large image body would follow',
       });
-      expect(response.statusCode).toBe(403);
+      expect([401, 403]).toContain(result.statusCode);
     }
     expect(parsedBodies).toBe(0);
-    const adult = await app.inject({
-      method: 'POST',
-      url,
-      headers: { ...headers, 'x-hearth-demo-actor': 'member_maya' },
-      payload: 'probe',
-    });
-    expect(adult.statusCode).toBe(400); // Authorized, but intentionally unsupported test format.
-    expect(parsedBodies).toBe(1);
-  });
-
-  it('accepts raw adult photo uploads with replay safety and rejects child and unsupported writes', async () => {
-    const app = server();
-    const url = '/api/v1/households/household_hearth_demo/photo-uploads';
-    const payload = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
-    const adultHeaders = {
-      'content-type': 'image/jpeg',
-      'x-hearth-demo-actor': 'member_maya',
-      'x-hearth-request-id': 'request_photo_upload_http',
-      'x-hearth-photo-captured-at': '2026-08-03T00:30:00.000Z',
-    };
-    const first = await app.inject({ method: 'POST', url, headers: adultHeaders, payload });
-    const replay = await app.inject({ method: 'POST', url, headers: adultHeaders, payload });
-    const child = await app.inject({
-      method: 'POST',
-      url,
-      headers: {
-        ...adultHeaders,
-        'x-hearth-demo-actor': 'member_ezra',
-        'x-hearth-request-id': 'request_photo_upload_child',
-      },
-      payload,
-    });
-    const unsupported = await app.inject({
-      method: 'POST',
-      url,
-      headers: {
-        ...adultHeaders,
-        'content-type': 'image/gif',
-        'x-hearth-request-id': 'request_photo_upload_gif',
-      },
-      payload,
-    });
-
-    expect(first.statusCode).toBe(200);
-    expect(first.json()).toMatchObject({
-      replayed: false,
-      audit: { action: 'photo.upload', actorId: 'member_maya' },
-    });
-    expect(replay.json()).toMatchObject({
-      replayed: true,
-      audit: { id: first.json().audit.id },
-    });
-    expect(child.statusCode).toBe(403);
-    expect(child.json().error.code).toBe('FORBIDDEN');
-    expect(unsupported.statusCode).toBe(400);
-    expect(unsupported.json().error.code).toBe('VALIDATION_ERROR');
-    const sourceUrl = '/api/v1/households/household_hearth_demo/photo-source';
-    const beforeOversize = await app.inject({ url: sourceUrl, headers: adultHeaders });
-    expect(beforeOversize.json().upload.maxFileBytes).toBe(25 * 1024 * 1024);
-    const oversized = await app.inject({
-      method: 'POST',
-      url,
-      headers: { ...adultHeaders, 'x-hearth-request-id': 'request_photo_upload_oversized' },
-      payload: Buffer.alloc(25 * 1024 * 1024 + 1),
-    });
-    expect(oversized.statusCode).toBe(413);
-    const afterOversize = await app.inject({ url: sourceUrl, headers: adultHeaders });
-    expect(afterOversize.json().photos).toEqual(beforeOversize.json().photos);
   });
 
   it('favourites, hides and restores photos through adult-only replay-safe commands', async () => {

@@ -16,7 +16,7 @@ export function PhotoCompanionsPanel() {
         aria-expanded={open}
         className="photo-phones__toggle focusable"
         data-focus-id="photo-phones-toggle"
-        data-focus-up="photo-upload-select"
+        data-focus-entry="true"
         data-focus-down={open ? 'photo-phones-code' : 'photo-folder-toggle'}
         onClick={() => setOpen(!open)}
         type="button"

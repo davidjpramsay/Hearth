@@ -43,7 +43,7 @@ neither install HA files nor reconnect a household. No provider credential or ne
 ## Optional connections and installation (D-127)
 
 Hearth works without HA. Connections explains independent calendar, location-based outdoor weather,
-phone photo uploads and optional HA/indoor sensors. HA integration installation has a matching
+iPhone Favourites and optional HA/indoor sensors. HA integration installation has a matching
 code-only ZIP and narrow local installer/update helper; restart and adult six-letter approval remain
 explicit. This does not publish a HACS/Marketplace listing, auto-install into HA, expand grants,
 choose TV entities or edit alarms. Indoor history still uses HA's selected-sensor administrator-token
@@ -696,9 +696,12 @@ a new recorded decision.
 
 ## Photos
 
-The primary path is explicit adult upload from the phone companion. The server:
+Adults approve iPhones in Manage photos and turn on sharing individually in Hearth Companion.
+Manual browser uploads have been removed (D-141).
 
-- accepts one supported image up to 25 MiB per authenticated, idempotent command (D-124)
+The managed photo service
+
+- accepts one JPEG up to 25 MiB per authenticated, idempotent command (D-124, D-140)
 - verifies the decoded format instead of trusting the filename or MIME header
 - normalizes an orientation-correct managed master, television derivative and thumbnail locally
 - deduplicates the household collection by content hash

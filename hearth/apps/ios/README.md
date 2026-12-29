@@ -1,7 +1,7 @@
 # Hearth Companion for iOS
 
-Share favourite pictures with your family screens from Apple Photos. You can still choose
-pictures manually in the Hearth web app on any phone.
+Share favourite pictures from Apple Photos with your family screens. The Hearth web app
+approves each iPhone and manages photos already in Hearth. Its file picker has been retired.
 
 ## Set up each iPhone
 
@@ -21,7 +21,7 @@ pictures manually in the Hearth web app on any phone.
    confirm. Use **Check now** whenever you want to catch up.
 
 If you take a heart off, the next successful check hides this phone’s share. Putting the heart
-back restores it. A second phone’s share can keep the picture visible. Manual uploads and
+back restores it. A second phone’s share can keep the picture visible. Previous manual uploads and
 adult hide or unhide choices in Hearth take precedence. Hidden pictures remain in Manage photos.
 The app never modifies Apple Photos. Videos, hidden photos, Live Photo motion, filenames and
 location metadata are excluded. A Live Photo can contribute its still picture.
@@ -29,7 +29,7 @@ location metadata are excluded. A Live Photo can contribute its still picture.
 **Pause sharing** keeps the last copies in Hearth. Hearts added while paused need a separate
 choice when sharing resumes. To retire a phone, use its connection menu or **Disconnect** on
 the adult page. Manage existing pictures separately. If the controller loses adult access,
-the iPhone needs fresh approval. Keep using the web upload option if you prefer limited access.
+the iPhone needs fresh approval. Limited Photos access pauses sharing.
 
 The app checks on opening and on library changes while active. iOS can also give it processing
 time while charging and online. There is no fixed schedule. A private network path to Hearth is

@@ -27,7 +27,8 @@ server and the Swift client. See [device setup](../../hearth/apps/ios/README.md)
 - Connection, full Photos permission and **Start sharing new favourites** are distinct actions.
   iOS offers read/write authorization for enumeration. The app never writes to Photos. A new
   connection or missing local sharing record starts off. Reduced authorization pauses sharing.
-  Existing web upload and folder-import paths work independently.
+  The independent read-only folder import remains available. D-141 removes browser uploads
+  and their household route without changing this contract or any existing photos.
 
 ## Requests
 
@@ -85,8 +86,8 @@ share. Unknown, stale, removed or manually managed references have no effect and
 acknowledgement. Neither failed reads nor lost permission send a batch hide.
 
 A missing heart hides its share. The last visible share going away hides the managed asset.
-Restoring a heart can show it again. A manual upload of the same content or explicit adult
-hide or unhide transfers visibility control to the household. Native changes then have no effect.
+Restoring a heart can show it again. Previously uploaded photos and photos explicitly hidden
+or restored by an adult stay under household control. Native changes then have no effect.
 Folder assets stay outside this mechanism. A hidden thumbnail is available only to an adult
 administrator. Old screen URLs cannot fetch a hidden display or thumbnail. Existing realtime
 photo updates notify connected views. Approval, revocation, accepted uploads and effective

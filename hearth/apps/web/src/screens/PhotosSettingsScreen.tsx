@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { PhotoCurationAction, PhotoCurationAsset } from '@hearth/shared';
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import './PhotosSettingsScreen.css';
@@ -14,8 +14,6 @@ import { Icon } from '../components/Icon';
 import { PhotoAssetImage } from '../components/PhotoAssetImage';
 import { focusById } from '../focus/focusGraph';
 import { usePhotoSourceQuery } from '../hooks/usePhotoQueries';
-import { PhotoUploadQueue, type QueuedPhoto } from '../hooks/photoUploadQueue';
-import { useUnsavedChanges } from '../hooks/useUnsavedChanges';
 
 interface PhotoDeleteRequest {
   photos: PhotoCurationAsset[];
@@ -26,7 +24,6 @@ export function PhotosSettingsScreen() {
   const source = usePhotoSourceQuery();
   const queryClient = useQueryClient();
   const pendingCurationFocus = useRef<string | null>(null);
-  const uploadInput = useRef<HTMLInputElement>(null);
   const [selectionMode, setSelectionMode] = useState(false);
   const [photoPage, setPhotoPage] = useState(0);
   const [filter, setFilter] = useState<'all' | 'favourites' | 'hidden'>('all');
@@ -112,33 +109,14 @@ export function PhotosSettingsScreen() {
       await invalidatePhotoQueries(queryClient);
     },
   });
-  const [uploadQueue] = useState(
-    () =>
-      new PhotoUploadQueue(
-        hearthApi.uploadPhoto,
-        (result) => queryClient.setQueryData(queryKeys.photoSource, result.status),
-        () => {
-          void invalidatePhotoQueries(queryClient);
-        },
-      ),
-  );
-  const uploads = useSyncExternalStore(uploadQueue.subscribe, uploadQueue.getSnapshot);
-  const uploading = uploads.items.some((item) =>
-    ['queued', 'uploading', 'processing'].includes(item.state),
-  );
-  useUnsavedChanges(
-    uploading || uploads.items.some((item) => item.state === 'failed' && item.retryable),
-  );
-  useEffect(() => {
-    uploadQueue.setActive(true);
-    return () => uploadQueue.setActive(false);
-  }, [uploadQueue]);
 
   useLayoutEffect(() => {
     if (
       (curation.isSuccess || deletion.isSuccess) &&
       pendingCurationFocus.current !== null &&
-      (focusById(pendingCurationFocus.current) || focusById('photo-selection-toggle'))
+      (focusById(pendingCurationFocus.current) ||
+        focusById('photo-selection-toggle') ||
+        focusById('photo-phones-toggle'))
     ) {
       pendingCurationFocus.current = null;
     }
@@ -158,6 +136,8 @@ export function PhotosSettingsScreen() {
 
   const data = source.data;
   const status = data.collection.source.status;
+  const hasPhotos = data.photos.length > 0;
+  const libraryEntry = hasPhotos ? 'photo-selection-toggle' : 'photo-settings-view';
   const canScan = data.folderImport.configured;
   const selectedPhotos = data.photos.filter((photo) => selectedIds.has(photo.id));
   const hideablePhotos = selectedPhotos.filter((photo) => !photo.hidden);
@@ -179,63 +159,11 @@ export function PhotosSettingsScreen() {
     : 'photo-settings-view';
   const lastCurationFocus = visiblePhotos.at(-1)
     ? primaryCurationFocusId(visiblePhotos.at(-1)!, selectionMode)
-    : 'photo-upload-select';
+    : hasPhotos
+      ? 'photo-selection-toggle'
+      : 'photo-folder-toggle';
   return (
     <AdminPage backLabel="Back to More" backTo="/more" title="Manage photos">
-      <section
-        aria-labelledby="photo-upload-title"
-        className={`photo-source-guide photo-source-guide--${status}`}
-      >
-        <div className="photo-source-guide__heading">
-          <span className="admin-setting-row__icon">
-            <Icon name="image" />
-          </span>
-          <div>
-            <h2 id="photo-upload-title">Add photos</h2>
-          </div>
-        </div>
-        <input
-          accept="image/jpeg,image/png,image/heic,image/heif,image/tiff,image/avif,image/webp,.heic,.heif"
-          aria-hidden="true"
-          className="photo-upload-input"
-          disabled={!data.upload.enabled}
-          multiple
-          onChange={(event) => {
-            const files = Array.from(event.currentTarget.files ?? []);
-            event.currentTarget.value = '';
-            if (files.length > 0)
-              uploadQueue.add(files, data.upload.maxFileBytes, () =>
-                createRequestId('photo_upload'),
-              );
-          }}
-          ref={uploadInput}
-          tabIndex={-1}
-          type="file"
-        />
-        <button
-          className="admin-primary-action photo-upload-button focusable"
-          data-focus-down="photo-phones-toggle"
-          data-focus-entry="true"
-          data-focus-id="photo-upload-select"
-          disabled={!data.upload.enabled}
-          onClick={() => uploadInput.current?.click()}
-          type="button"
-        >
-          <Icon name="image" />
-          Choose photos
-        </button>
-        <p className="photo-source-guide__formats">{data.upload.acceptedFormats.join(', ')}</p>
-        <p className="photo-source-guide__formats">
-          Choose multiple photos together. Keep this page open while they upload.
-        </p>
-      </section>
-      <PhotoUploadStatus
-        items={uploads.items}
-        paused={uploads.paused}
-        onPause={uploadQueue.pause}
-        onResume={uploadQueue.resume}
-        onRetry={uploadQueue.retry}
-      />
       <div className="connection-list photo-source-options">
         <article className="connection-row">
           <span className="admin-setting-row__icon">
@@ -260,8 +188,8 @@ export function PhotosSettingsScreen() {
             className="focusable"
             data-focus-id="photo-folder-toggle"
             data-focus-up="photo-phones-toggle"
-            data-focus-right="photo-selection-toggle"
-            data-focus-down="photo-selection-toggle"
+            data-focus-right={libraryEntry}
+            data-focus-down={libraryEntry}
           >
             Synology folder import
           </summary>
@@ -319,65 +247,71 @@ export function PhotosSettingsScreen() {
         <header className="photo-curation__header">
           <div>
             <h2 id="photo-curation-title">Family photos</h2>
-            <p>Favourites first · hidden photos stay hidden</p>
+            {hasPhotos ? <p>Favourites first · hidden photos stay hidden</p> : null}
           </div>
-          <div className="photo-curation__header-actions">
-            <div className="photo-curation__counts" aria-label="Photo visibility summary">
-              <span>
-                <strong>{data.visiblePhotoCount}</strong> showing
-              </span>
-              <span>
-                <strong>{data.hiddenPhotoCount}</strong> hidden
-              </span>
+          {hasPhotos ? (
+            <div className="photo-curation__header-actions">
+              <div className="photo-curation__counts" aria-label="Photo visibility summary">
+                <span>
+                  <strong>{data.visiblePhotoCount}</strong> showing
+                </span>
+                <span>
+                  <strong>{data.hiddenPhotoCount}</strong> hidden
+                </span>
+              </div>
+              <button
+                aria-pressed={selectionMode}
+                className="photo-selection-toggle focusable"
+                data-focus-down={firstCurationFocus}
+                data-focus-id="photo-selection-toggle"
+                data-focus-up="photo-folder-toggle"
+                data-focus-right="photo-filter-all"
+                data-focus-left="photo-folder-toggle"
+                onClick={() => {
+                  setSelectionMode((current) => !current);
+                  setSelectedIds(new Set());
+                  setPhotoPage(0);
+                }}
+                type="button"
+              >
+                <Icon name="check" />
+                {selectionMode ? 'Done selecting' : 'Select photos'}
+              </button>
             </div>
-            <button
-              aria-pressed={selectionMode}
-              className="photo-selection-toggle focusable"
-              data-focus-down={firstCurationFocus}
-              data-focus-id="photo-selection-toggle"
-              data-focus-up="photo-folder-toggle"
-              data-focus-right="photo-filter-all"
-              data-focus-left="photo-folder-toggle"
-              onClick={() => {
-                setSelectionMode((current) => !current);
-                setSelectedIds(new Set());
-                setPhotoPage(0);
-              }}
-              type="button"
-            >
-              <Icon name="check" />
-              {selectionMode ? 'Done selecting' : 'Select photos'}
-            </button>
-          </div>
+          ) : null}
         </header>
-        <div className="photo-library-filters" role="group" aria-label="Filter photos">
-          {(['all', 'favourites', 'hidden'] as const).map((value) => (
-            <button
-              type="button"
-              className="photo-selection-toggle focusable"
-              aria-pressed={filter === value}
-              data-focus-id={`photo-filter-${value}`}
-              data-focus-left={
-                value === 'all'
-                  ? 'photo-selection-toggle'
-                  : value === 'favourites'
-                    ? 'photo-filter-all'
-                    : 'photo-filter-favourites'
-              }
-              data-focus-right={value === 'all' ? 'photo-filter-favourites' : 'photo-filter-hidden'}
-              data-focus-up="photo-selection-toggle"
-              data-focus-down={firstCurationFocus}
-              key={value}
-              onClick={() => {
-                setFilter(value);
-                setPhotoPage(0);
-              }}
-            >
-              {value === 'all' ? 'All photos' : value === 'favourites' ? 'Favourites' : 'Hidden'}
-            </button>
-          ))}
-        </div>
-        {selectionMode ? (
+        {hasPhotos ? (
+          <div className="photo-library-filters" role="group" aria-label="Filter photos">
+            {(['all', 'favourites', 'hidden'] as const).map((value) => (
+              <button
+                type="button"
+                className="photo-selection-toggle focusable"
+                aria-pressed={filter === value}
+                data-focus-id={`photo-filter-${value}`}
+                data-focus-left={
+                  value === 'all'
+                    ? 'photo-selection-toggle'
+                    : value === 'favourites'
+                      ? 'photo-filter-all'
+                      : 'photo-filter-favourites'
+                }
+                data-focus-right={
+                  value === 'all' ? 'photo-filter-favourites' : 'photo-filter-hidden'
+                }
+                data-focus-up="photo-selection-toggle"
+                data-focus-down={firstCurationFocus}
+                key={value}
+                onClick={() => {
+                  setFilter(value);
+                  setPhotoPage(0);
+                }}
+              >
+                {value === 'all' ? 'All photos' : value === 'favourites' ? 'Favourites' : 'Hidden'}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {hasPhotos && selectionMode ? (
           <div className="photo-bulk-actions" role="group" aria-label="Selected photo actions">
             <div>
               <strong>{selectedPhotos.length} selected</strong>
@@ -445,7 +379,14 @@ export function PhotosSettingsScreen() {
         {visiblePhotos.length === 0 ? (
           <div className="photo-curation__empty">
             <Icon name="image" />
-            <p>{data.photos.length === 0 ? 'No photos yet.' : 'No photos match this filter.'}</p>
+            {hasPhotos ? (
+              <p>No photos match this filter.</p>
+            ) : (
+              <div>
+                <p>No photos yet.</p>
+                <p>Open iPhone Favourites above to connect Hearth Companion.</p>
+              </div>
+            )}
           </div>
         ) : (
           <div
@@ -569,91 +510,6 @@ export function PhotosSettingsScreen() {
         pending={deletion.isPending}
       />
     </AdminPage>
-  );
-}
-
-function PhotoUploadStatus({
-  items,
-  paused,
-  onPause,
-  onResume,
-  onRetry,
-}: {
-  items: QueuedPhoto[];
-  paused: boolean;
-  onPause: () => void;
-  onResume: () => void;
-  onRetry: () => void;
-}) {
-  if (items.length === 0) return null;
-  const added = items.filter((item) => item.state === 'added').length;
-  const duplicates = items.filter((item) => item.state === 'duplicate').length;
-  const failed = items.filter((item) => item.state === 'failed');
-  const pending = items.filter((item) =>
-    ['queued', 'uploading', 'processing'].includes(item.state),
-  );
-  const completed = items.length - pending.length;
-  return (
-    <section className="photo-upload-status" aria-label="Photo uploads">
-      <div className="photo-upload-status__header">
-        <div role="status">
-          <strong>
-            {pending.length > 0
-              ? `${completed} of ${items.length} photos finished${paused ? ' · paused' : ''}`
-              : added > 0
-                ? `${added} ${added === 1 ? 'photo' : 'photos'} added.`
-                : 'No new photos added.'}
-          </strong>
-          <p>
-            {duplicates > 0
-              ? `${duplicates} ${duplicates === 1 ? 'duplicate' : 'duplicates'}. `
-              : ''}
-            {failed.length > 0
-              ? `${failed.length} ${failed.length === 1 ? 'photo needs' : 'photos need'} another try.`
-              : ''}
-          </p>
-        </div>
-        {pending.length > 0 ? (
-          <button
-            type="button"
-            className="photo-selection-toggle focusable"
-            onClick={paused ? onResume : onPause}
-          >
-            {paused ? 'Continue uploading' : 'Pause queue'}
-          </button>
-        ) : null}
-        {failed.some((item) => item.retryable) ? (
-          <button type="button" className="photo-selection-toggle focusable" onClick={onRetry}>
-            Retry failed photos
-          </button>
-        ) : null}
-      </div>
-      <progress aria-label="Photos finished" max={items.length} value={completed} />
-      {pending.length > 0 || failed.length > 0 ? (
-        <ul className="photo-upload-status__items">
-          {[...pending, ...failed].map((item) => (
-            <li key={item.requestId}>
-              <span title={item.name}>{item.name}</span>
-              <span>
-                {item.state === 'queued'
-                  ? 'Waiting'
-                  : item.state === 'processing'
-                    ? 'Preparing photo…'
-                    : item.state === 'failed'
-                      ? item.error
-                      : `Uploading ${Math.round(item.fraction * 100)}%`}
-              </span>
-              {item.state === 'uploading' ? (
-                <progress aria-label={`Uploading ${item.name}`} max={1} value={item.fraction} />
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {paused && pending.length > 0 ? (
-        <p>Current uploads finish; remaining photos wait here.</p>
-      ) : null}
-    </section>
   );
 }
 
@@ -829,7 +685,7 @@ function BulkPhotoResult({
   const verb = action === 'hide' ? 'hidden' : action === 'unhide' ? 'restored' : 'deleted';
   return (
     <div
-      className={`photo-upload-result${failures.length > 0 ? ' photo-upload-result--partial' : ''}`}
+      className={`photo-bulk-result${failures.length > 0 ? ' photo-bulk-result--partial' : ''}`}
       role="status"
     >
       <Icon name={failures.length > 0 ? 'warning' : 'check'} />
@@ -889,7 +745,8 @@ function PhotoDeleteDialog({
         </h2>
         <p id="photo-delete-description">
           This removes {count === 1 ? 'this photo' : 'these photos'} from Hearth, including stored
-          originals and screen copies. It cannot be undone. NAS-folder originals are not affected.
+          originals and screen copies. It cannot be undone. Photos on iPhones and NAS-folder
+          originals stay unchanged.
         </p>
         <div className="photo-delete-dialog__actions">
           <button

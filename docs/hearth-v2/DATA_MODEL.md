@@ -566,16 +566,16 @@ label, approval receipt and revocation time. Pending codes exist only in process
 `photo_companion_shares` records a device-scoped upload reference, managed asset, revision and
 visibility. At least one visible share keeps a shared asset visible. Out-of-order changes cannot
 undo a later decision. Removing the last heart hides the asset without deleting its master.
-Manual uploads of the same content and explicit adult hide or unhide clear automatic ownership.
+Previously uploaded photos retain household ownership when a phone sends a duplicate.
+An explicit adult hide or unhide clears automatic ownership.
 Deleting the asset cascades its shares. Disconnect freezes the last choice. Existing manual
 uploads and folder assets require no backfill. No Apple library identifier or album is stored.
 
 ### Managed photo upload
 
-D-122/D-124 change operational byte/queue limits only: up to 25 MiB per raw image, unchanged 120-million
-input-pixel bound, serialized preparation and smaller newly generated upload thumbnails. The master
-hash/receipt format is unchanged. No migration or rewrite of existing photos is performed; browser
-queue state and original filenames remain ephemeral and are never added to SQLite.
+D-141 removes the web upload command without changing stored masters, hashes, visibility
+or receipts. The paired iPhone still uses the same managed store and 25 MiB per-image bound.
+There is no data migration for retiring manual uploads.
 
 - opaque upload and asset IDs
 - household and authenticated adult actor

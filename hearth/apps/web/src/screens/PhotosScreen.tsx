@@ -210,8 +210,8 @@ export function PhotosScreen({
         <h1 id="photos-empty-title">No family photos selected</h1>
         <p>
           {sharedScreen
-            ? 'Ask an adult to add photos from their phone.'
-            : 'Add photos in More → Manage photos.'}
+            ? 'Ask an adult to set up family photos.'
+            : 'Open More → Manage photos to share iPhone Favourites or import a folder.'}
         </p>
         {scenario === 'empty' ? (
           <button

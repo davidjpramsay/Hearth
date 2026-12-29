@@ -36,7 +36,8 @@ test('phone keeps photo approval separate, rejects expired codes and clears a ca
   await expect(code).toHaveValue('');
   await expect(page.getByLabel('iPhone name')).toHaveValue('');
   await expect(approve).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Choose photos' })).toBeEnabled();
+  await expect(page.locator('input[type=file]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Select photos', exact: true })).toBeEnabled();
 });
 
 test('phone keeps navigation and recovers an interrupted Calendar download', async ({ page }) => {

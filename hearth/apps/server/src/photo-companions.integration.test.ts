@@ -172,6 +172,13 @@ async function fixture() {
     },
     grants,
     bytes,
+    seedLegacyPhoto: () =>
+      provider.uploadPhoto(home, {
+        bytes,
+        actorId: owner.session.memberId,
+        capturedAt: null,
+        mimeType: 'image/jpeg',
+      }),
     advance: (ms: number) => {
       time += ms;
     },
@@ -314,30 +321,55 @@ describe('photo-only Hearth Companion', () => {
     expect(h.db.prepare('SELECT COUNT(*) n FROM photo_companion_shares').get()).toEqual({ n: 0 });
   });
   it.each([true, false])(
-    'manual uploads take precedence, including duplicates (manual first %s)',
+    'protects previously uploaded photos across duplicates (legacy photo first %s)',
     async (manualFirst) => {
       const h = await fixture();
       const photo = h.phone('phone');
       await photo.connect();
-      const manual = () =>
-        h.post(
-          h.base + '/photo-uploads',
-          {
-            ...h.adult,
-            'content-type': 'image/jpeg',
-            'x-hearth-request-id': 'request_manual',
-          },
-          h.bytes,
-        );
-      if (manualFirst) expect((await manual()).statusCode).toBe(200);
+      if (manualFirst) expect(await h.seedLegacyPhoto()).not.toBeNull();
       expect((await photo.send()).statusCode).toBe(200);
       await photo.visibility(false, 1);
-      if (!manualFirst) expect((await manual()).statusCode).toBe(200);
+      if (!manualFirst) expect(await h.seedLegacyPhoto()).not.toBeNull();
       await photo.visibility(false, 2);
       expect(h.db.prepare('SELECT hidden FROM photo_assets').all()).toEqual([{ hidden: 0 }]);
       expect(h.db.prepare('SELECT * FROM photo_companion_shares').all()).toEqual([]);
     },
   );
+  it('accepts only a paired iPhone for new pictures and preserves the native size limit', async () => {
+    const h = await fixture();
+    const phone = h.phone('phone');
+    await phone.connect();
+    const headers = {
+      ...h.adult,
+      'content-type': 'image/jpeg',
+      'x-hearth-request-id': 'request_manual',
+    };
+    expect((await h.post(h.base + '/photo-uploads', headers, h.bytes)).statusCode).toBe(404);
+    expect((await h.post(native + '/uploads', headers, h.bytes)).statusCode).toBeGreaterThanOrEqual(
+      400,
+    );
+    const tooLarge = await h.post(
+      native + '/uploads',
+      phone.uploadHeaders,
+      Buffer.alloc(25 * 1024 * 1024 + 1),
+    );
+    expect(tooLarge.statusCode).toBe(413);
+    expect(h.db.prepare('SELECT COUNT(*) n FROM photo_assets').get()).toEqual({ n: 0 });
+    expect((await phone.send()).json()).toEqual({
+      accepted: true,
+      duplicate: false,
+      replayed: false,
+    });
+    expect((await phone.send()).json().replayed).toBe(true);
+    const library = (
+      await h.app.inject({ url: h.base + '/photo-source', headers: h.adult })
+    ).json();
+    expect(library.upload).toMatchObject({ enabled: false, acceptedFormats: [] });
+    expect(library.photos).toHaveLength(1);
+    expect(
+      h.db.prepare("SELECT COUNT(*) n FROM audit_events WHERE action_type='photo.upload'").get(),
+    ).toEqual({ n: 1 });
+  });
   it('fails closed across credential types, browser origins, codes, byte formats and module state', async () => {
     const h = await fixture();
     const phone = h.phone('phone');
