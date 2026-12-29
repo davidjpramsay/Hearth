@@ -65,12 +65,12 @@ struct SharingPanel: View {
         case .restricted:
             Text("Photos access is restricted").font(.headline)
             Text(
-                "This iPhone’s restrictions prevent automatic sharing. You can still add pictures in Manage photos."
+                "This iPhone’s restrictions prevent sharing favourites. Pictures already in Hearth stay there."
             )
         case .limited, .denied:
             Text(model.access == .limited ? "Limited Photos access" : "Photos access is off").font(.headline)
             Text(
-                "To detect new favourites, choose **Photos → Full Access** in Settings. You can also add individual pictures in Manage photos."
+                "To share favourites, choose **Photos → Full Access** in Settings. Then return here to turn sharing on."
             )
             PrimaryAction("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }

@@ -38,6 +38,7 @@
                 case "access", "welcome", "code": .unknown
                 case "limited": .limited
                 case "denied": .denied
+                case "restricted": .restricted
                 default: .full
                 }
             return FavouritesModel(

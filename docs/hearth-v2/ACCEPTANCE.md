@@ -14,6 +14,11 @@
   (HTTP 200) and passed after removal. The focused runs passed 79 server tests, 14
   management component tests and 16 browser checks. These use fixtures. Real library
   sharing, device scheduling and household TV confirmation remain separate.
+- Hearth Companion 1.1 build 3 removes the retired fallback from the limited, denied and
+  restricted Photos screens. XcodeBuildMCP on a disposable iPhone 17 simulator (iOS 26.5)
+  passed 19 tests and all three Debug screens were inspected. The signed Release passed
+  signature, entitlement and permission checks. A separate install and version readback
+  on one iPhone 17e confirmed build 3. No library access or device sharing was tested there.
 
 ## iPhone Favourites (D-140)
 
