@@ -1107,6 +1107,8 @@ export class SqliteAdminRepository implements AdminRepository {
       );
     }
     this.seedDefaultDevice();
+    // The demo clock is fixed, so attempts cannot age out between test households.
+    this.pairingAttempts.clear();
   }
 
   close(): void {

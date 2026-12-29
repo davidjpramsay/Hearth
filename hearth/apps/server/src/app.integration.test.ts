@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { buildServer, LOGGER_REDACT_PATHS } from './app.js';
+import { SqliteAdminRepository } from './admin-repository.js';
 import { GamesArchive } from './games-archive.js';
 import type { ApplianceUpdateRepository } from './appliance-update.js';
 import type { CompanionAuthRepository } from './companion-auth.js';
-import { LATEST_MIGRATION_VERSION } from './database.js';
+import { LATEST_MIGRATION_VERSION, openHearthDatabase } from './database.js';
 import { HomeService } from './home-repository.js';
 import { FakeHomeAssistantProvider } from './integrations/home-assistant-provider.js';
 import {
@@ -299,6 +300,32 @@ class DerivativePhotoSourceProvider extends FakePhotoSourceProvider {
 }
 
 describe('Hearth v2 API', () => {
+  it('resets screen pairing attempts between demo households only', async () => {
+    const reset = { method: 'POST', url: '/api/v1/demo/reset' } as const;
+    const home = privateHouseholdServer();
+    await home.ready();
+    expect(home.hasRoute(reset)).toBe(false);
+
+    const clock = new FixedClock('2026-08-03T07:42:00+08:00');
+    const adminRepository = new SqliteAdminRepository(await openHearthDatabase(':memory:'), {
+      now: () => clock.now(),
+    });
+    const demo = buildServer({ logger: false, adminRepository });
+    servers.push(demo);
+    const pair = (index: number) =>
+      demo.inject({
+        method: 'POST',
+        url: '/api/v1/device-pairing-requests',
+        payload: { requestId: `request_demo_screen_${index}`, deviceName: 'Demo TV' },
+      });
+    for (let index = 0; index < 20; index += 1) {
+      expect((await pair(index)).statusCode).toBe(200);
+    }
+    expect((await pair(20)).statusCode).toBe(403);
+    expect((await demo.inject(reset)).statusCode).toBe(200);
+    expect((await pair(20)).statusCode).toBe(200);
+  });
+
   it('serves Today from saved content while a verse refresh is still pending', async () => {
     const verse = new FakeDailyVerseProvider().getCachedDailyVerse();
     let finish: ((value: typeof verse) => void) | undefined;

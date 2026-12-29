@@ -1415,8 +1415,10 @@ smaller display derivative; existing masters/derivatives are neither replaced no
 and no household secrets. `pnpm verify:code` runs formatting, lint, types, all unit/API/migration
 tests, deployment checks and production builds on Node 24.18.0. Four browser jobs then download
 only that run's compiled web/server/shared/core artifacts and run `pnpm test:e2e:built --shard=N/4`.
-Each job has one worker, its own in-memory demo database and fresh browser contexts. Do not raise
-the worker count: demo resets are shared within a job. The 384 Today layout cases are individually
+Each job has one worker, its own in-memory demo database and fresh browser contexts. Keep one
+worker because tests within a job share the same demo server. A demo reset clears both pending
+screen requests and their attempt counters. The fixed demo clock cannot expire old attempts
+between tests. Private servers do not expose the reset route. The 384 Today layout cases are individually
 listed, and `pnpm verify:ci` proves complete, non-overlapping shard coverage plus release-policy
 invariants. No tests are filtered out or replaced by a local success claim.
 

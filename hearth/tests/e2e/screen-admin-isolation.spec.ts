@@ -380,7 +380,9 @@ for (const cancelExchange of [false, true]) {
       response.url().endsWith('/api/v1/tv-pairing-sessions'),
     );
     await screen.getByRole('button', { name: 'Connect shared screen' }).click();
-    const { pairing } = await (await created).json();
+    const response = await created;
+    expect(response.status()).toBe(200);
+    const { pairing } = await response.json();
     expect(
       (
         await request.post(`${household}/pairing-approvals`, {
