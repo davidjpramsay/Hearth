@@ -152,7 +152,15 @@ test('a focused NBA refresh retains modal focus while a response is pending', as
     if (hold) await pending;
     await route.fulfill({ response });
   });
-  await page.goto('/nba');
+  // The event stream performs one full catch-up on open. Let that finish before
+  // counting requests from the dialog so it cannot cancel a pending manual refresh.
+  let runtimeReads = 0;
+  const caughtUp = page.waitForResponse((response) => {
+    if (!response.ok() || new URL(response.url()).pathname !== '/api/v1/runtime') return false;
+    runtimeReads += 1;
+    return runtimeReads === 2;
+  });
+  await Promise.all([caughtUp, page.goto('/nba')]);
   await page.locator('.nba-game').first().click();
   const dialog = page.getByRole('dialog', { name: 'Game box score' });
   await expect(dialog.getByRole('table')).toBeVisible();
